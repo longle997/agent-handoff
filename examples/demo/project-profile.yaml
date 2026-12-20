@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "project": "Travel demo",
+  "repository": "https://github.com/example/travel-demo",
+  "branch": "main",
+  "host": "Example assistant",
+  "autonomy_target": "L2",
+  "knowledge": {
+    "entry": "AGENTS.md",
+    "index": "docs/knowledge/README.md",
+    "snapshot": "",
+    "refresh": "Compare affected paths at the target revision"
+  },
+  "workflow": {
+    "name": "AI SDLC Workflow",
+    "version": "2.19",
+    "source": "https://github.com/longle997/ai-sdlc-workflow",
+    "pin": "a6b9a08759f0c078ab80db1104859438e8c3d24b",
+    "setup": "coordinator.md",
+    "validation": "setup/validation.md",
+    "runtime": "",
+    "rules": ".agents/workflow/governance.md",
+    "engineering_files": {
+      "parent": "",
+      "access": "unverified"
+    }
+  },
+  "services": {
+    "backlog": "GitHub Issues",
+    "design": "Approved design references",
+    "browser": "authorized isolated browser",
+    "notifications": "conversation only"
+  },
+  "ui": {
+    "viewports": [
+      "1280x720",
+      "390x844"
+    ],
+    "language": "preserve existing",
+    "mode": "preserve"
+  },
+  "policy": "approval-policy.yaml",
+  "issue": {
+    "source": "github",
+    "write_mode": "delivery-only",
+    "trusted_authors": [],
+    "milestone_policy": ""
+  },
+  "bot": {
+    "intake": "brainstorm-then-intent-spec-plan",
+    "drafts": "session-only",
+    "issue_body": "confirmed-sections",
+    "tracking": "handoff-only",
+    "improvement": "user-request-only"
+  }
+}

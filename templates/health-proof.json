@@ -1,0 +1,50 @@
+{
+  "context": {},
+  "probes": {
+    "policy": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "workflow-execution": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "milestone-access": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "knowledge-review": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "independent-review": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "recovery-drill": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "rendered-ui": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "design-reference": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "runtime-diff-review": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    }
+  }
+}

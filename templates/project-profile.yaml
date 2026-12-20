@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "project": "",
+  "repository": "",
+  "branch": "",
+  "host": "",
+  "autonomy_target": "L2",
+  "knowledge": {
+    "entry": "",
+    "index": "",
+    "snapshot": "",
+    "refresh": "Compare affected paths at the target revision"
+  },
+  "workflow": {
+    "name": "",
+    "version": "",
+    "source": "",
+    "pin": "",
+    "setup": "",
+    "validation": "",
+    "runtime": "",
+    "rules": "",
+    "engineering_files": {
+      "parent": "",
+      "access": "unverified"
+    }
+  },
+  "services": {
+    "backlog": "GitHub Issues",
+    "design": "",
+    "browser": "",
+    "notifications": "conversation only"
+  },
+  "ui": {
+    "viewports": [],
+    "language": "preserve existing",
+    "mode": "preserve"
+  },
+  "policy": "approval-policy.yaml",
+  "issue": {
+    "source": "github",
+    "write_mode": "disabled",
+    "trusted_authors": [],
+    "milestone_policy": ""
+  },
+  "bot": {
+    "intake": "brainstorm-then-intent-spec-plan",
+    "drafts": "session-only",
+    "issue_body": "confirmed-sections",
+    "tracking": "handoff-only",
+    "improvement": "user-request-only"
+  }
+}

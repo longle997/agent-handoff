@@ -1,0 +1,255 @@
+"""Local, offline checks. No network, code execution from profiles or approval grants."""
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+PROFILE = "project-profile.yaml"
+POLICY = "approval-policy.yaml"
+GROUPS = {
+    "plan": ["scope", "instructions", "knowledge", "workflow", "requirements"],
+    "build": ["workspace", "records", "checks", "plan_approval"],
+    "review": ["tests", "independent_review"],
+    "deliver": ["diff", "delivery_approval", "delivery_access"],
+    "resume": ["recovery"],
+    "unattended": ["recovery", "persistence", "pilot", "schedule_approval", "stop_conditions"]
+}
+STATES = {"UNVERIFIED", "PENDING", "BLOCKED", "FAIL", "PASS", "NA"}
+def require(test, msg):
+    if not test:
+        raise ValueError(msg)
+
+def distinct(pairs):
+    result = {}
+    for key, val in pairs:
+        require(key not in result, "Duplicate key: " + key)
+        result[key] = val
+    return result
+
+def read(path):
+    data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=distinct)
+    require(isinstance(data, dict), "Expected object in " + str(path))
+    return data
+
+def save(path, data):
+    # Always create a fresh file. No overwrite, including symlinks.
+    with os.fdopen(os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600),
+                   "w", encoding="utf-8") as handle:
+        json.dump(data, handle, indent=2, ensure_ascii=False)
+        handle.write("\n")
+
+def text(value):
+    return isinstance(value, str) and value.strip().lower() not in {
+        "", "pending", "unknown", "todo", "none", "unverified", "tbd", "n/a", "..."}
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def config(folder):
+    p, policy = read(folder / PROFILE), read(folder / POLICY)
+    require(p.get("schema") == 1 and policy.get("schema") == 1, "Unsupported schema")
+    require(p.get("policy") == POLICY, "Use a sibling approval-policy.yaml")
+    for name, data in [(PROFILE, p), (POLICY, policy)]:
+        model = read(ROOT / "templates" / name)
+        for key, val in model.items():
+            require(type(data.get(key)) is type(val), "Missing or invalid " + key)
+            if isinstance(val, dict):
+                for k, v in val.items():
+                    require(type(data[key].get(k)) is type(v), "Missing or invalid " + key + "." + k)
+    require(p["autonomy_target"] in {"L0","L1","L2","L3","L4"}, "Unknown autonomy target")
+    require(all(policy[k] is False for k in ["merge", "force_push", "protected_branch_push", "production"]),
+            "This release excludes merge, production and protected or forced pushes")
+    require(policy["independent_review"], "Independent review required for this kit")
+    require(p["bot"] == read(ROOT / "templates" / PROFILE)["bot"] and p["bot"]["improvement"]=="user-request-only",
+            "Use the session-only bot profile with improvement on explicit request")
+    require(p["issue"]["source"]=="github" and p["services"]["backlog"]=="GitHub Issues", "Use the GitHub issue profile")
+    require(p["issue"]["write_mode"] in ("disabled","delivery-only","approved-milestones"),"Unsupported comment policy")
+    require(all(text(a) for a in p["issue"]["trusted_authors"]), "Invalid author")
+    f=p["workflow"]["engineering_files"]
+    require(isinstance(f.get("parent"),str) and isinstance(f.get("access"),str),"Invalid engineering file settings")
+    return p, digest(json.dumps([p, policy], sort_keys=True).encode())
+
+def init(args):
+    src = ROOT / ("examples/demo" if args.template == "demo" else "templates")
+    a = read(src / PROFILE)
+    b = read(ROOT / "templates" / POLICY)
+    args.folder.mkdir(mode=0o700, parents=False, exist_ok=False)
+    save(args.folder / PROFILE, a)
+    save(args.folder / POLICY, b)
+    print("Created private draft in", args.folder, "No capabilities verified.")
+
+def context(args):
+    p, fingerprint = config(args.folder)
+    require(all(text(v) for v in [args.task, args.rev, p["project"],p["host"],p["repository"]]),
+            "Supply real project, repository, host, task and revision")
+    return p, {"task":args.task, "revision":args.rev, "project":p["project"],
+               "host":p["host"], "configuration":fingerprint}
+
+def required(stage, ui, design, tracker, notify):
+    order = ["plan", "build", "review", "deliver"]
+    stages = order[:order.index(stage)+1] if stage in order else ["plan", stage]
+    keys = [k for g in stages for k in GROUPS[g]]
+    if ui or design:
+        keys.append("browser")
+        if "build" in stages:
+            keys.append("visual_baseline")
+        if "review" in stages:
+            keys.extend(["function","visual_fit","consistency","visual_review"])
+    if design:
+        keys.extend(["design_access","design_reference"])
+    if tracker:
+        keys.append("tracker")
+    if notify:
+        keys.append("notification")
+    return keys
+
+def check(args):
+    p, ctx = context(args)
+    keys = required(args.stage, args.ui, args.design, True, args.notify)
+    if args.stage in ("resume","unattended"):
+        keys.append("issue_checkpoint")
+    ctx.update(stage=args.stage, required=keys)
+    if args.command == "audit":
+        report = {"context":ctx, "checks":{k:{"status":"UNVERIFIED","evidence":"","next":""} for k in keys}}
+        save(args.file, report)
+        print("Blank evidence sheet created. No probes or approvals performed.")
+        return 0
+    report = read(args.file)
+    require(report.get("context") == ctx, "Context changed. Reconcile evidence and create a fresh sheet.")
+    rows = report.get("checks")
+    require(isinstance(rows, dict) and set(rows) == set(keys), "Missing or unexpected check keys")
+    gaps = []
+    def need(name, value):
+        if not text(value):
+            gaps.append("profile." + name)
+    need("branch", p["branch"])
+    for k in ["entry","index"]:
+        need("knowledge."+k, p["knowledge"][k])
+    for k in ["name","source","pin","version","setup","validation","runtime","rules"]:
+        need("workflow."+k, p["workflow"][k])
+    if p["workflow"]["name"] == "AI SDLC Workflow" and p["workflow"]["version"] == "2.19":
+        require(p["workflow"]["pin"] == "a6b9a08759f0c078ab80db1104859438e8c3d24b", "Unexpected v2.19 pin")
+    if "records" in keys or "recovery" in keys:
+        need("workflow.engineering_files.parent",p["workflow"]["engineering_files"]["parent"])
+        if p["workflow"]["engineering_files"]["access"] != "verified":
+            gaps.append("workflow.engineering_files.access")
+    if "notification" in keys:
+        need("services.notifications",p["services"]["notifications"])
+        if p["services"]["notifications"].strip().lower() == "conversation only":
+            gaps.append("external notifications disabled")
+    if "browser" in keys:
+        need("services.browser",p["services"]["browser"])
+        if not p["ui"]["viewports"] or not all(text(v) for v in p["ui"]["viewports"]):
+            gaps.append("ui.viewports")
+    if "design_access" in keys:
+        need("services.design",p["services"]["design"])
+    if "tracker" in keys:
+        need("services.backlog",p["services"]["backlog"])
+    if args.stage in {"build","review","deliver"} and p["autonomy_target"] == "L0":
+        gaps.append("advisory mode")
+    if args.stage == "unattended":
+        if not read(args.folder / POLICY)["scheduled_runs"] or p["autonomy_target"] not in {"L3","L4"}:
+            gaps.append("unattended mode disabled")
+    for key in keys:
+        row = rows[key]
+        require(isinstance(row,dict) and isinstance(row.get("status"),str) and row["status"] in STATES,
+                "Invalid status for " + key)
+        if row["status"] != "PASS" or not text(row.get("evidence")):
+            gaps.append(key + " (" + row["status"] + ")")
+    print("Evidence sheet incomplete: " + ", ".join(gaps) if gaps else
+          "All required entries supplied. Inspect actual evidence and permissions before acting.")
+    print("Self-reported evidence only. This check cannot grant permission or verify external services.")
+    return 2 if gaps else 0
+
+def locator(args):
+    _, ctx = context(args)
+    # Only hash explicitly named local files. Never follow a path supplied by a handoff.
+    items = {}
+    for path in args.records:
+        require(path.is_file() and not path.is_symlink(), "Expected a regular record file")
+        require(path.name not in items, "Duplicate filename in record list")
+        items[path.name] = digest(path.read_bytes())
+    link = {"context":ctx, "record_digests":items}
+    if args.command == "fingerprint":
+        save(args.file, link)
+        print("Wrote a comparison snapshot only. Preserve the original records.")
+    else:
+        if read(args.file) != link:
+            print("DRIFT: reconcile the live task, revision, configuration and record files. Do not auto-resume.")
+            return 2
+        print("Snapshot matches. Inspect current approvals, dirty files and remote activity before resuming.")
+    return 0
+
+def inspect_files(args):
+    p, _ = config(args.folder)
+    targets = [("project", args.project_root, p["knowledge"][k]) for k in ("entry","index")]
+    if args.runtime_root:
+        require(p["workflow"]["name"] == "AI SDLC Workflow" and p["workflow"]["version"] == "2.19",
+                "This optional runtime layout check supports AI SDLC Workflow 2.19 only")
+        require(p["workflow"]["pin"] == "a6b9a08759f0c078ab80db1104859438e8c3d24b", "Unexpected v2.19 pin")
+        paths = ["AGENTS.md", ".agents/workflow/execution.md", ".agents/workflow/governance.md",
+                 ".agents/workflow/project-knowledge.md", ".agents/skills/" + args.skill + "/SKILL.md"]
+        if args.skill == "implement-feature":
+            paths.append(".agents/skills/implement-feature/references/task-record.md")
+        if args.ui or args.skill == "enhance-ui":
+            paths.append(".agents/skills/enhance-ui/references/visual-assurance.md")
+        targets.extend(("runtime", args.runtime_root, rel) for rel in paths)
+    failed = False
+    for label, folder, rel in targets:
+        root = folder.resolve(strict=True)
+        require(root.is_dir(), "Supply an authorized directory")
+        require(text(rel) and not Path(rel).is_absolute() and ".." not in Path(rel).parts,
+                "Expected a relative file path under the approved root")
+        path = (root/rel).resolve()
+        require(root in path.parents, "File points outside the approved root")
+        ok = path.is_file() and path.stat().st_size > 0
+        if ok:
+            with path.open("rb") as f:
+                ok = bool(f.read(1))
+        print(label, rel, "PRESENT" if ok else "MISSING OR EMPTY")
+        failed |= not ok
+    print("Presence only. Verify revision, source, rules, execution and approval separately.")
+    return 2 if failed else 0
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command",required=True)
+    cmd = sub.add_parser("init")
+    cmd.add_argument("folder",type=Path)
+    cmd.add_argument("--template",choices=["generic","demo"],default="generic")
+    cmd = sub.add_parser("inspect")
+    cmd.add_argument("folder",type=Path)
+    cmd.add_argument("--project-root",type=Path,required=True)
+    cmd.add_argument("--runtime-root",type=Path)
+    cmd.add_argument("--skill",default="implement-feature",
+                     choices=["implement-feature","fix-bug","enhance-ui","refactor-code","documentation","explain-code"])
+    cmd.add_argument("--ui",action="store_true")
+    for name in ["audit","check","fingerprint","compare"]:
+        cmd = sub.add_parser(name)
+        cmd.add_argument("folder",type=Path)
+        cmd.add_argument("file",type=Path)
+        cmd.add_argument("--task",required=True)
+        cmd.add_argument("--rev",required=True)
+        if name in ["audit","check"]:
+            cmd.add_argument("--stage",choices=list(GROUPS),required=True)
+            for flag in ["ui","design","tracker","notify"]:
+                cmd.add_argument("--"+flag, action="store_true")
+        else:
+            cmd.add_argument("--records",nargs="+",type=Path,required=True)
+    args = parser.parse_args()
+    if args.command == "inspect":
+        return inspect_files(args)
+    if args.command == "init":
+        return init(args) or 0
+    return check(args) if args.command in ["audit","check"] else locator(args)
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (ValueError, OSError) as error:
+        print("Check failed:", error, file=sys.stderr)
+        sys.exit(1)

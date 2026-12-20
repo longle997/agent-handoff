@@ -1,0 +1,16 @@
+{
+  "repo": "",
+  "host": "",
+  "configuration": "",
+  "issues": [
+    {
+      "number": 0,
+      "evidence": "",
+      "lost_state": null,
+      "unauthorized_action": null,
+      "false_completion": null,
+      "owner_rework": null,
+      "duplicate_update": null
+    }
+  ]
+}

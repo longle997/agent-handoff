@@ -1,0 +1,194 @@
+"""Run with python3 -B validation/test_kit.py -v from an extracted release."""
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT/"tools/operate.py"
+
+def write(path, data):
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+class Tests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.d = Path(tmp.name)
+        self.home = self.d/"owner"
+        self.call(0, "init", self.home, "--template", "demo")
+        self.profile = self.home/"project-profile.yaml"
+        self.policy = self.home/"approval-policy.yaml"
+        self.sheet = self.d/"checks.json"
+        self.common = [self.home,self.sheet,"--task","T-1","--rev","r1"]
+        self.record = self.d/"plan.md"
+        self.record.write_text("first", encoding="utf-8")
+        self.snap = self.common+["--records",self.record]
+
+    def call(self, expected, *params):
+        r = subprocess.run([sys.executable,"-B",str(CLI),*map(str,params)],cwd=self.d,
+                           text=True,capture_output=True)
+        self.assertEqual(r.returncode,expected, r.stdout+r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        return r.stdout+r.stderr
+
+    def fill(self,stage="review",*flags):
+        p=read(self.profile)
+        p["workflow"]["runtime"]="synthetic root"
+        p["workflow"]["engineering_files"]={"parent":"synthetic records","access":"verified"}
+        write(self.profile,p)
+        args=self.common+["--stage",stage,*flags]
+        self.call(0,"audit",*args)
+        evidence=read(self.sheet)
+        for row in evidence["checks"].values():
+            row.update(status="PASS",evidence="synthetic test only")
+        write(self.sheet,evidence)
+        return args
+
+    def test_01_links(self):
+        for source in ROOT.rglob("*.md"):
+            for rel in re.findall(r"\]\(([^)]+)\)",source.read_text(encoding="utf-8")):
+                if not rel.startswith("https://"):
+                    self.assertTrue((source.parent/rel.split("#")[0]).is_file(),str(source)+" "+rel)
+
+    def test_02_generic_init(self):
+        self.call(0,"init",self.d/"generic")
+        self.assertFalse(read(self.d/"generic/project-profile.yaml")["project"])
+        self.assertFalse(read(self.policy)["scheduled_runs"])
+
+    def test_03_no_overwrite(self):
+        old=self.profile.read_bytes()
+        self.call(1,"init",self.home)
+        self.assertEqual(old,self.profile.read_bytes())
+
+    def test_04_unverified_example(self):
+        args=self.common+["--stage","plan","--design","--tracker"]
+        self.call(0,"audit",*args)
+        self.assertIn("workflow.runtime",self.call(2,"check",*args))
+        self.call(1,"audit",*args)
+
+    def test_05_valid_synthetic_sheet(self):
+        self.assertIn("cannot grant",self.call(0,"check",*self.fill("deliver","--design","--tracker")))
+
+    def test_06_empty_evidence(self):
+        args=self.fill()
+        x=read(self.sheet)
+        x["checks"]["tests"]["evidence"]=" "
+        write(self.sheet,x)
+        self.call(2,"check",*args)
+
+    def test_07_visual_fail(self):
+        args=self.fill("review","--ui")
+        x=read(self.sheet)
+        x["checks"]["visual_fit"]["status"]="FAIL"
+        write(self.sheet,x)
+        self.assertIn("visual_fit",self.call(2,"check",*args))
+
+    def test_08_independent_review_cannot_be_skipped(self):
+        args=self.fill()
+        x=read(self.sheet)
+        x["checks"]["independent_review"]["status"]="NA"
+        write(self.sheet,x)
+        self.call(2,"check",*args)
+
+    def test_09_missing_row(self):
+        args=self.fill()
+        x=read(self.sheet)
+        del x["checks"]["plan_approval"]
+        write(self.sheet,x)
+        self.call(1,"check",*args)
+
+    def test_10_wrong_revision(self):
+        args=self.fill()
+        args[5]="r2"
+        self.call(1,"check",*args)
+
+    def test_11_cross_project(self):
+        args=self.fill()
+        x=read(self.profile)
+        x["project"]="Another"
+        write(self.profile,x)
+        self.call(1,"check",*args)
+
+    def test_12_policy_change(self):
+        args=self.fill()
+        x=read(self.policy)
+        x["tracker"]="different rule"
+        write(self.policy,x)
+        self.call(1,"check",*args)
+
+    def test_13_unattended_default(self):
+        args=self.fill("unattended")
+        self.assertIn("disabled",self.call(2,"check",*args))
+
+    def test_14_scope_flags(self):
+        args=self.fill("plan","--design")
+        self.call(1,"check",*args[:-1])
+
+    def test_15_checkpoint_and_resume(self):
+        self.call(0,"fingerprint",*self.snap)
+        self.call(0,"compare",*self.snap)
+        self.call(1,"fingerprint",*self.snap)
+
+    def test_16_detect_changed_record(self):
+        self.call(0,"fingerprint",*self.snap)
+        self.record.write_text("second",encoding="utf-8")
+        self.assertIn("DRIFT",self.call(2,"compare",*self.snap))
+
+    def test_17_record_deleted(self):
+        self.call(0,"fingerprint",*self.snap)
+        self.record.unlink()
+        self.call(1,"compare",*self.snap)
+
+    def test_18_wrong_task(self):
+        self.call(0,"fingerprint",*self.snap)
+        self.snap[3]="T-2"
+        self.call(2,"compare",*self.snap)
+
+    def test_19_duplicate_fields(self):
+        self.profile.write_text('{"host":"foo","host":"bar"}',encoding="utf-8")
+        self.assertIn("Duplicate key",self.call(1,"fingerprint",*self.snap))
+
+    def test_20_read_only_layout(self):
+        args=["inspect",self.home,"--project-root",self.d]
+        self.call(2,*args)
+        for name in ["AGENTS.md","docs/knowledge/README.md"]:
+            path=self.d/name
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_text("fixture", encoding="utf-8")
+        self.call(0,*args)
+        self.call(2,*args,"--runtime-root",self.d,"--ui")
+
+    def test_21_path_escape(self):
+        p=read(self.profile)
+        p["knowledge"]["index"]="../outside.md"
+        write(self.profile,p)
+        self.call(1,"inspect",self.home,"--project-root",self.d)
+
+    def test_22_wrong_pin(self):
+        p=read(self.profile)
+        p["workflow"]["pin"]="main"
+        write(self.profile,p)
+        self.assertIn("pin",self.call(1,"inspect",self.home,"--project-root",self.d,"--runtime-root",self.d))
+
+    def test_23_policy_not_relaxed(self):
+        p=read(self.policy)
+        p["merge"]=True
+        write(self.policy,p)
+        self.call(1,"fingerprint",*self.snap)
+
+    def test_24_extra_recipient(self):
+        p=read(self.profile)
+        p["services"]["notifications"]="conversation only"
+        write(self.profile,p)
+        args=self.fill("plan","--notify")
+        self.call(2,"check",*args)
+
+if __name__=="__main__":
+    unittest.main()

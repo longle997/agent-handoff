@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "default": "no implied grants",
+  "setup": "exact approved manifest",
+  "record_writes": "approved task identity, paths and files",
+  "preflight": "separate permission where required for process, capture, concept or external data",
+  "implementation": "approved scope and plan revision",
+  "delivery": "approved diff, actions, branch and destination",
+  "tracker": "approved exact text and target",
+  "independent_review": true,
+  "protected_branch_push": false,
+  "merge": false,
+  "force_push": false,
+  "production": false,
+  "scheduled_runs": false,
+  "external_notifications": "verified scoped authorization only",
+  "issue_description": "confirm the exact target, title and final text with plan approval, subject to effective permissions"
+}
