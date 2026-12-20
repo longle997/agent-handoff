@@ -11,6 +11,11 @@
       "observed": "",
       "proof": ""
     },
+    "provider-route": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
     "milestone-access": {
       "status": "UNVERIFIED",
       "observed": "",

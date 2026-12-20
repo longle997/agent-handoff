@@ -152,6 +152,8 @@ class Tests(unittest.TestCase):
             path=self.folder/fn
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text("fixture")
+        registry = self.folder / ".agents/providers.json"
+        core.save(registry, {"bindings": []})
         with patch.object(op,"project",return_value=REV),patch.object(op,"run",return_value="0"*40):
             d=self.doctor()
             self.assertEqual(d["verdict"],"HOLD")
@@ -168,6 +170,12 @@ class Tests(unittest.TestCase):
             sample["false_completion"]=True
             core.save(self.args.outcomes,dict(ctx,issues=[sample]))
             self.assertEqual(self.doctor()["verdict"],"CHECKS_MET")
+
+            registry.write_text('{"bindings":[{"host":"changed"}]}')
+            self.assertEqual(self.doctor()["verdict"], "HOLD")
+            registry.unlink()
+            self.assertEqual(next(r["result"] for r in self.doctor()["results"]
+                                  if r["check"] == "provider-registry"), "GAP")
 
     def test_18_real_checkout_and_knowledge(self):
         import subprocess
@@ -212,6 +220,81 @@ class Tests(unittest.TestCase):
         self.p["issue"]["write_mode"]="disabled"
         with self.assertRaises(ValueError):self.execute()
         self.assertNotIn("POST",self.calls)
+
+    def run_read(self, *args):
+        output = io.StringIO()
+        with patch.object(sys, "argv", ["issue_ops", args[0], str(self.folder),
+                                       "--rev", REV, *args[1:]]), contextlib.redirect_stdout(output):
+            code = op.main()
+        return code, output.getvalue()
+
+    def test_21_status_of_closed_issue_is_read_only(self):
+        self.snap["issue"].update(state="closed", locked=True)
+        with patch.object(op, "gh", side_effect=self.fake):
+            code, out = self.run_read("status", "--issue", "7")
+            self.assertEqual(code, 0)
+            self.assertIn("closed (locked)", out)
+            self.assertIn("No verified checkpoint", out)
+            with self.assertRaises(ValueError):
+                self.run_read("resume", "--issue", "7")
+        self.assertEqual(self.calls, ["GET"] * 4)
+
+    def test_22_active_label_skips_pr_and_rechecks_issue(self):
+        self.snap["issue"]["labels"] = [{"name": "in progress"}]
+        self.add(self.body)
+        rows = [{"number": 8, "pull_request": {}}, {"number": 7}]
+        profile = self.folder / core.PROFILE
+        self.p["issue"]["active_label"] = "in progress"
+        profile.write_text(op.json.dumps(self.p))
+        with patch.object(op, "gh", side_effect=[rows, self.snap["issue"], self.snap["comments"]]) as gh:
+            code, out = self.run_read("resume")
+            self.assertEqual(code, 0)
+            self.assertIn("building", out)
+            self.assertIn("labels=in+progress", gh.call_args_list[0].args[0])
+            self.assertTrue(gh.call_args_list[0].kwargs["pages"])
+            self.assertTrue(all(c.kwargs.get("method", "GET") == "GET" for c in gh.call_args_list))
+
+    def test_23_ambiguous_or_changed_task(self):
+        for rows in ([], [{"number": 7}, {"number": 8}]):
+            with patch.object(op, "gh", return_value=rows) as gh, self.assertRaises(ValueError):
+                self.run_read("resume", "--active-label", "active")
+            self.assertEqual(gh.call_count, 1)
+        self.snap["issue"]["labels"] = []
+        with patch.object(op, "gh", side_effect=[[{"number":7}], self.snap["issue"], []]):
+            with self.assertRaisesRegex(ValueError, "Active issue changed"):
+                self.run_read("status", "--active-label", "active")
+
+    def test_24_no_target_or_snapshot_discovery(self):
+        with patch.object(op, "gh", side_effect=AssertionError()):
+            with self.assertRaises(ValueError):
+                self.run_read("resume")
+            with self.assertRaises(ValueError):
+                self.run_read("status", "--active-label", "active", "--snapshot", "local.json")
+
+    def test_25_interrupted_task_and_later_activity(self):
+        self.args.command = "resume"
+        self.assertEqual(self.execute(), 2)
+        self.add(self.body)
+        self.add("New owner decision")
+        self.assertEqual(self.execute(), 2)
+        self.args.command = "status"
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(op.checkpoint(self.args, self.p, self.fp, self.snap, REPO), 0)
+        self.assertIn("DRIFT", out.getvalue())
+        self.assertNotIn("POST", self.calls)
+
+    def test_26_manual_replay(self):
+        with patch.object(op, "gh", side_effect=AssertionError()):
+            for case, control, outcome in [("PASS", "PASS", "improved"), ("FAIL", "PASS", "unchanged"),
+                                           ("PASS", "FAIL", "regressed"), ("UNVERIFIED", "PASS", "inconclusive")]:
+                args = SimpleNamespace(request="Check the toolbar", replay=(case, control),
+                                       evidence="local comparison", outcomes=None)
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    op.improve(args, self.p, self.fp)
+                self.assertEqual(op.json.loads(out.getvalue())["replay"], outcome)
+                args.evidence = ""
+                with self.assertRaises(ValueError):
+                    op.improve(args, self.p, self.fp)
 
 if __name__=="__main__":
     unittest.main()

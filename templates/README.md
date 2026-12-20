@@ -49,9 +49,9 @@ Help travelers find today’s activities quickly without scrolling through the e
 ## Resume note
 
 ```markdown
-**Done** — Day label renders on desktop and mobile.
+**Done** — Day label works on desktop.
 
-**Next** — Verify midnight in the trip time zone.
+**Next** — Check mobile layout and midnight in the trip time zone.
 
 **Blocked** — [Optional blocker or one evidence link. Omit if unnecessary.]
 ```

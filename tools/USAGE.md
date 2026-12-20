@@ -2,17 +2,17 @@
 
 Run from the extracted kit directory. Use [bot setup](../BOT-SETUP.md) for project configuration, evidence and scope. Offline tools need only Python 3.9+ and the standard library. Live issue commands require Git and an authenticated GitHub CLI for github.com. A connector-only agent can follow the [standing instructions](../standing-instructions.md) directly.
 
-[Initialize](#initialize-a-private-profile) · [Inspect](#inspect-a-local-layout) · [Audit](#audit-one-stage) · [Doctor](#read-only-setup-check) · [Brief](#idea-conversation-helper) · [Resume](#recover-from-a-github-issue) · [Comment](#draft-and-review-a-comment)
+[Initialize](#initialize-a-private-profile) · [Inspect](#inspect-a-local-layout) · [Audit](#audit-one-stage) · [Doctor](#read-only-setup-check) · [Brief](#idea-conversation-helper) · [Status and resume](#recover-from-a-github-issue) · [Improve](#optional-improvement-review) · [Comment](#draft-and-review-a-comment)
 
 ## Initialize a private profile
 
-Local setup uses Python 3.9 or later and the standard library. From the extracted top-level folder, run one of the following after authorizing the new private directory. Replace the path with a new, owner-only location whose parent exists.
+Choose an approved new private directory with an existing parent.
 
 ```bash
 python3 tools/operate.py init ../private-demo --template demo
 ```
 
-For a blank project use `python3 tools/operate.py init ../private-new-project`. The helper refuses to overwrite an existing folder. It writes a proposed profile and baseline policy only. The .yaml files use the JSON subset of YAML so Python can read them without a package install. Keep quoted keys, double-quoted strings and JSON booleans when editing. Avoid YAML comments, shortcuts and unquoted fields. No credentials belong here.
+Omit `--template demo` for a blank profile. Initialization creates a profile and baseline policy and refuses overwrites. Keep .yaml files valid JSON with quoted keys and no comments or credentials.
 
 ## Inspect a local layout
 
@@ -22,7 +22,7 @@ Replace the two example paths with authorized local roots. The workflow home con
 python3 tools/operate.py inspect ../private-demo --project-root /path/to/project --runtime-root /path/to/workflow-home --skill implement-feature --ui
 ```
 
-This read-only check looks for nonempty readable files within the supplied roots. Its optional runtime layout check supports the selected v2.19 distribution. Check other workflow layouts manually. Presence cannot prove correct installation, revision or native skill execution.
+This checks readable files only. Verify installation, version and native execution separately. Runtime layout checks support v2.19.
 
 ## Audit one stage
 
@@ -33,9 +33,9 @@ python3 tools/operate.py audit ../private-demo ../private-demo/issue7-plan.json 
 python3 tools/operate.py check ../private-demo ../private-demo/issue7-plan.json --task issue-7 --rev abc1234 --stage plan --design --tracker
 ```
 
-The first command creates a blank evidence sheet. An immediate check should return **2**. Record actual results in each row. For each PASS include a dated reference to proof. For other statuses include the gap and next action. Keep the generated context unchanged. Recheck using the same arguments. Use new filenames when changing stages or scope.
+Audit creates a blank sheet. Check should return 2 until populated. Include dated evidence for PASS or a gap and next action otherwise. Keep context unchanged and repeat arguments. Create a fresh sheet for changed scope, revision or stage.
 
-Stages are `plan`, `build`, `review`, `deliver`, `resume` and `unattended`. Use `--ui` for visual work, `--design` for an external reference, `--tracker` for issue-driven work and `--notify` for external contact. Design implies UI. These selectors control the requested checklist. The helper cannot infer omitted requirements.
+See [stage and scope options](../BOT-SETUP.md#stage-checks). Optionally supply `--changed app/Header.tsx styles/main.css` on both commands. Likely UI paths add visual checks. Only supplied filenames are inspected. Use `--ui` for other visible changes, including data-driven layout changes.
 
 | Exit | Meaning |
 | --- | --- |
@@ -55,11 +55,9 @@ REV=$(git -C "$APP" rev-parse HEAD)
 python3 -B tools/issue_ops.py doctor "$PROFILE" --issue 7 --rev "$REV" --project-root "$APP" --runtime-root "$RUNTIME" --ui
 ```
 
-Use --resume when an existing checkpoint is expected. Use --ui for visual scope. The command uses GET requests, never posts, and prints JSON. A missing installation, unclean checkout, changed issue or unsupported runtime can require manual investigation. A first-time task can be open without a checkpoint. A resumption needs an existing checkpoint. This command checks current readiness only. It takes no task-outcome input.
+Add `--resume` to require an existing checkpoint. Doctor uses GET requests and reports JSON. Verify origin, clean checkout, knowledge links and installed runtime. Preserve local work. The v2.19 check compares selected Git blobs, including visual assurance for UI, and records the provider registry digest. Inspect adaptations and the full installation separately.
 
-The local project check expects a matching GitHub origin, current head and clean working tree. It checks the configured index link and relative Markdown entries. Resolve working tree differences without discarding work. The v2.19 runtime check compares Git blob IDs for the feature workflow, linked execution, governance, knowledge and task record files, plus visual assurance for UI. Check the entire installed workflow separately. Line ending differences or approved customizations may require manual review.
-
-For further verification, use the output’s context object in a private copy of [the evidence template](../templates/health-proof.json). Fill observed using a timezone-aware timestamp, status using PASS only where verified and proof with a reference an independent reviewer can inspect. Use the [probe descriptions](../BOT-SETUP.md#setup-doctor). Never assume that a supplied value authenticates itself.
+Copy the returned context into a private [proof sheet](../templates/health-proof.json). Supply time-zone-aware observations, status and verifiable proof for each [probe](../BOT-SETUP.md#setup-doctor), including the selected provider or approved fallback.
 
 ```bash
 python3 -B tools/issue_ops.py doctor "$PROFILE" --issue 7 --rev "$REV" --project-root "$APP" --runtime-root "$RUNTIME" --ui --proof /private/current-proofs.json
@@ -69,9 +67,9 @@ CHECKS_MET exits 0. HOLD and PARTIAL exit 2. A command or input error needs inve
 
 ## Idea conversation helper
 
-The agent can follow the [conversation guide](../standing-instructions.md#new-ideas) directly. The optional Python helper guards stage order. Run `python3 -B tools/brief.py` in one session. Feed one JSON object per line. Use only real developer replies in actual use. The helper never authenticates an approval, saves a draft or publishes an issue. Close the process to discard state.
+Run `python3 -B tools/brief.py` for [intake](../standing-instructions.md#new-ideas). Feed one JSON object per line in the same process. The helper checks order, keeps drafts in memory and cannot authenticate replies or publish.
 
-Illustrative exchange with synthetic reply IDs
+Example with synthetic reply IDs
 
 ```jsonl
 {"action":"idea","text":"Highlight today"}
@@ -85,7 +83,7 @@ Illustrative exchange with synthetic reply IDs
 {"action":"prepare","target":"owner/repo#new","existing":""}
 ```
 
-Wait after each draft and use the returned revision. Never batch fictional confirmations on real work. The final draft response includes a private preview. For existing issues use owner/repo#number and the exact latest body. Preserve the base, reload before writing and verify the authorized diff. If the existing body has owner-written Intent, Spec or Plan sections, review them manually. Prepare returns an unpublished description. Publishing uses the authorized GitHub connector.
+Wait for a real reply to each revision. For existing issues use owner/repo#number and the latest body. Review owner-written sections manually. Publish the verified diff through the authorized connector.
 
 ## Optional improvement review
 
@@ -95,17 +93,24 @@ Only after a direct user request, the agent can investigate a reported failure. 
 python3 -B tools/issue_ops.py improve "$PROFILE" --request "Investigate repeated UI corrections"
 ```
 
-If the developer requests a broader comparison, add --outcomes with an approved private copy of [the outcome template](../templates/outcomes.json), supplying verified repo, host and configuration from a matching Doctor context. Include one to three relevant issues with evidence and fully known results. Unknowns cannot count as successful checks. The helper never modifies policy, launches Doctor or reads other issues automatically.
+For an explicitly requested comparison, supply `--outcomes` with a [private sample](../templates/outcomes.json) of one to three issues, complete results and matching Doctor context.
+
+After an authorized correction, optionally add `--replay PASS PASS --evidence "Review record 7"`. Supply the previously failing case then the previously passing control. Use PASS, FAIL or UNVERIFIED. A failing control means regression. Otherwise unknowns are inconclusive. The helper summarizes supplied results without running tests or changing policy.
 
 ## Recover from a GitHub issue
 
+Use the profile and revision from the [read-only setup example](#read-only-setup-check). Both commands are read-only.
+
 ```bash
+python3 -B tools/issue_ops.py status "$PROFILE" --issue 7 --rev "$REV"
 python3 -B tools/issue_ops.py resume "$PROFILE" --issue 7 --rev "$REV"
 ```
 
-Inspect the issue body, all human decisions, linked PRs and authoritative SDLC records yourself. This command displays the latest structured checkpoint. It returns a nonzero status for missing or inconsistent history. A different revision or subsequent activity requires reconciliation. Manual checkpoints remain reviewable via GitHub even when no machine marker exists.
+- **status** reports the issue state, last structured checkpoint and any drift. It also works on closed or locked issues. Exit 0 means the status was read.
+- **resume** expects an open, unlocked issue. Missing checkpoints, offline snapshots or drift return 2 for reconciliation. A matching checkpoint still requires [live recovery](../standing-instructions.md#pause-and-resume) before engineering continues.
+- **Find the task** by replacing `--issue 7` with `--active-label "in progress"` or setting `issue.active_label` in the private profile. Use an existing project label. Zero or multiple open issues require an explicit number. Snapshots always require a number.
 
-The helper verifies structured comments using a hidden marker, previous ID, revision, target and body digest. Preserve the marker. Reconcile manual comments and intervening activity directly. A digest cannot authenticate consent or prove a complete history. GitHub comments have no atomic lock across writers.
+Read all human decisions, linked PRs and SDLC records. The helper checks only structured comments using a hidden marker, previous ID, revision, target and digest. Preserve the marker. Reconcile manual comments directly. A digest cannot authenticate consent or prove a complete history. GitHub comments have no atomic lock across writers.
 
 ## Draft and review a comment
 
@@ -119,9 +124,9 @@ For agent connectors that lack gh, read every page through the connector. A read
 
 ## Explicitly approved post only
 
-The default generic profile disables posts. The fictional demo is delivery-only and has an empty author allowlist. Before any real use verify the exact account, effective policy and grant. For an approved post, repeat the exact live draft command with **post** replacing **draft** and add both **--approved-id** with the printed review ID and **--approval-ref** with the actual decision reference. These values are supplied by the operator. The tool cannot authenticate the approver. Never use a generated ID as a substitute for consent.
+The blank profile disables posts. The demo allows delivery only and has no trusted authors. Follow the [tracker policy](../BOT-SETUP.md#tracker-policy). Replace `draft` with `post` and add `--approved-id` with the live review ID and `--approval-ref` with the verified decision reference. IDs cannot authenticate consent.
 
-Only the post subcommand can append a GitHub comment. It cannot create or edit issues, alter fields or merge PRs. A delivered update requires a matching same-repository PR and an approved Stop 3 comment. A pre-delivery update requires a verified milestone policy in addition to the explicit approval. Re-read the exact posted result and confirm its permalink. If interrupted, check GitHub before trying again. The CLI's duplicate guard covers identical structured content only. Reconcile semantically equivalent comments manually.
+Only `post` writes remotely, appending one comment. Delivery requires a same-repository PR matching the head and Stop 3 approval. Verify the permalink. Inspect GitHub before retrying. Duplicate detection covers identical structured content only.
 
 ## Optional local integrity comparison
 

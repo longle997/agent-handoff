@@ -209,5 +209,33 @@ class Tests(unittest.TestCase):
         args=self.fill("plan","--notify")
         self.call(2,"check",*args)
 
+    def test_25_changed_paths_activate_ui_and_bind_scope(self):
+        args = self.fill("review", "--changed", "lib/rules.py", "app/Header.TSX")
+        checks = read(self.sheet)["checks"]
+        for key in ("browser", "visual_fit", "consistency", "affected_screens", "responsive", "visual_review"):
+            self.assertIn(key, checks)
+        self.call(0, "check", *args)
+        self.call(1, "check", *args[:-1], "app/Other.tsx")
+
+    def test_26_visual_resume_reconciles_pending_work(self):
+        args = self.fill("resume", "--changed", r"src\views\toolbar.js")
+        sheet = read(self.sheet)
+        self.assertNotIn("visual_review", sheet["checks"])
+        sheet["checks"]["visual_recovery"]["status"] = "UNVERIFIED"
+        write(self.sheet, sheet)
+        self.assertIn("visual_recovery", self.call(2, "check", *args))
+
+    def test_27_design_mismatch_blocks_delivery(self):
+        args = self.fill("deliver", "--design")
+        sheet = read(self.sheet)
+        sheet["checks"]["design_fidelity"]["status"] = "FAIL"
+        write(self.sheet, sheet)
+        self.assertIn("design_fidelity", self.call(2, "check", *args))
+
+    def test_28_no_visible_change(self):
+        args = self.fill("review", "--changed", "api/model.py")
+        self.assertNotIn("visual_review", read(self.sheet)["checks"])
+        self.call(0, "check", *args)
+
 if __name__=="__main__":
     unittest.main()

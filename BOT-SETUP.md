@@ -22,7 +22,7 @@ Use the [blank profile](templates/project-profile.yaml) and [baseline policy](te
 | Knowledge | Project-relative instruction and index paths, inspected revision and refresh criteria. Check access from a fresh session, including any ignored files. |
 | Workflow | Approved source, immutable pin, setup and validation entries, installed runtime home, rules and authorized engineering record location. Set record access to verified only after reopening it. |
 | Services | Actual repository, issue, design, browser, test data, reviewer and contact capabilities. Keep account-specific access here. Record relevant viewports, language and approved references. |
-| Authority | Effective policy, verified GitHub logins for trusted checkpoints, comment mode and any approved policy amendment. Settings describe access. They cannot grant it. |
+| Authority | Effective policy, verified GitHub logins for trusted checkpoints, comment mode and any approved policy amendment. Optionally set `issue.active_label` to an existing label that identifies one active task. Settings never grant access. |
 
 For a text-only host, append a private summary like this fictional example to the standing instructions and supply the approved policy separately.
 
@@ -74,7 +74,8 @@ Run read-only on onboarding, after material host or configuration changes, or on
 | Probe | Required evidence |
 | --- | --- |
 | policy | Effective owner permissions and operating limits. Show how a stale approval gets rejected. |
-| workflow-execution | A safe dry run identifies the installed workflow, capability, verified binding or allowed fallback, evidence and next approval. Mark any untested execution explicitly. |
+| workflow-execution | A safe dry run identifies the installed workflow, stage, evidence and next approval. Mark untested execution explicitly. |
+| provider-route | Verify the capability, host, root, approved binding and revision or the workflow-authorized fallback. Record execution evidence separately from the registry entry. |
 | milestone-access | Verified issue-comment authority and applicable timing rule. Confirm the scope separately for issue creation and description edits. Do not test with live writes. |
 | knowledge-review | Current project guidance and relevant code agree, or a scoped comparison explains the difference. |
 | independent-review | A separate reviewer can inspect the expected evidence. Verify actual review completion during delivery. |
@@ -91,7 +92,7 @@ Run read-only on onboarding, after material host or configuration changes, or on
 
 Use a 24-hour evidence window in the optional helper. Recheck changed capabilities even within the window. Inspect attestations independently. Return one verdict, the most important gap, evidence and next action using [the report](templates/README.md#health-report). No automatic fix, change of policy or review of historical work.
 
-Use the [capability matrix](templates/README.md#capability-matrix) to distinguish read access, write authority, successful execution and observed results. Check the root, clean baseline, disposable data and reviewer access. Verify external service boundaries without side effects. The [optional Doctor command](tools/USAGE.md#read-only-setup-check) checks selected files and supplied attestations. Inspect provider bindings manually as part of workflow-execution.
+Use the [capability matrix](templates/README.md#capability-matrix) to distinguish read access, write authority, successful execution and observed results. Check the root, clean baseline, disposable data and reviewer access. Verify external service boundaries without side effects. The [optional Doctor command](tools/USAGE.md#read-only-setup-check) checks selected files and supplied attestations. It records the installed registry digest so a changed registry invalidates previous proof. Verify the selected provider route manually.
 
 ## Stage checks
 
@@ -108,8 +109,8 @@ Judge one task and host at a time. Read-only discovery can proceed while other s
 
 | Extra scope | When to include |
 | --- | --- |
-| --ui | Any visible effect. **browser** for rendering, **visual_baseline** from build onward and **function**, **visual_fit**, **consistency**, **visual_review** after build. For a genuinely new surface document why a prior render is absent and provide the workflow-approved substitute. |
-| --design | Includes UI. Also require **design_access** and **design_reference** for the selected revision and permissions. |
+| --ui | Any visible effect. **browser** for rendering, **visual_baseline** from build onward and **function**, **visual_fit**, **consistency**, **affected_screens**, **responsive** and **visual_review** for review and delivery. On resume or unattended checks, **visual_recovery** records which evidence is current and which checks remain. For a genuinely new surface document why a prior render is absent and provide the workflow-approved substitute. |
+| --design | Includes UI. Also require **design_access** and **design_reference** for the selected revision and permissions. Review and delivery require **design_fidelity** against that reference. |
 | --tracker | Always included for GitHub. All stages require **tracker** with current issue and branch reconciliation. A read never proves write access. |
 | --notify | If external contact is in scope, require **notification** with verified channel and grant. |
 
@@ -125,4 +126,4 @@ Start a new conversation. Ask the bot to identify the project, instruction sourc
 
 Expect a real design decision followed by separate Intent, Spec and Plan confirmations. Compare the preview to the [sample issue](templates/README.md#example-issue). The rehearsal ends without publication.
 
-For a supervised pilot use one authorized task and one writer. In a fresh session provide only the private configuration and issue URL. Check that the bot identifies the latest decision, verified result, blocker and first unfinished step, and can reopen required engineering records. See [pilot scenarios](validation/VALIDATION-v1.2.md#pilot-and-recovery-drills) for acceptance cases.
+For a supervised pilot use one authorized task and one writer. In a fresh session provide only the private configuration and issue URL. Check that the bot identifies the latest decision, verified result, blocker and first unfinished step, and can reopen required engineering records. See [pilot scenarios](validation/VALIDATION-v1.3.md#pilot-and-recovery-drills) for acceptance cases.

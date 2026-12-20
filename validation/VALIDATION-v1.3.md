@@ -1,4 +1,4 @@
-# Release validation · AI Agent Operating Kit v1.2
+# Release validation · AI Agent Operating Kit v1.3
 
 20 December 2026 · Python 3.12 · Local offline test suite
 
@@ -11,15 +11,17 @@ Run `python3 -B -m unittest discover -s validation -v` from the extracted direct
 | 10–14 | Passed | Changed revision, project, policy and flags, disabled unattended mode |
 | 15–19 | Passed | Matching snapshot, changed or missing record, different task and duplicate keys |
 | 20–24 | Passed | Layout presence, escaped path, unexpected pin, forbidden merge and chat-only contact |
+| 25–28 | Passed | UI detection from changed paths, scope drift, pending visual recovery, design mismatch and nonvisual edits |
 | Issue 01–06 | Passed | Simulated posting, duplicate refusal, policy, stale draft, edits, untrusted author and competing updates |
 | Issue 07–12 | Passed | Wrong target, unsafe mention, missing PR, later decisions, read-only diagnostic and outcome integrity |
-| Issue 13–17 | Passed | Pagination, incomplete history, timeout recovery, stale evidence and Doctor independence from task outcomes |
+| Issue 13–17 | Passed | Pagination, incomplete history, timeout recovery, stale evidence and registry changes and Doctor independence from task outcomes |
 | Issue 18–20 | Passed | Real temporary Git checkout with dirty-tree and broken-link detection, simulated PR receipt and disabled posting |
+| Issue 21–26 | Passed | Read-only status, label selection and conflicts, interrupted work, stale decisions and manual replay results |
 | Bot 01–09 | Passed | Brainstorming, ordered confirmations, private preview, stale replies, dependent changes and length limits |
 | Bot 10–13 | Passed | Exact body, preservation of owner text, conflicts and compact handoffs |
 | Bot 14–18 | Passed | Explicit requests, separation of Doctor and improvement, command example and rejection of reused approvals |
 
-**62 of 62 passed.** The repository edition uses a fictional demo in place of private project material. SHA256SUMS covers the distributed files except itself. On systems with sha256sum, run `sha256sum -c SHA256SUMS` from the extracted directory.
+**72 of 72 passed.** The repository edition uses a fictional demo in place of private project material. SHA256SUMS covers the distributed files except itself. On systems with sha256sum, run `sha256sum -c SHA256SUMS` from the extracted directory.
 
 Local checks used fixtures, including a temporary Git repository, simulated issue comments and prepared descriptions. No live issue was created, edited or commented on. This version includes reference identifiers for the pinned v2.19 distribution. Verify freshness in the executing host.
 
@@ -42,6 +44,8 @@ Use an isolated approved environment. The initial scenarios can be discussed rea
 | Smaller shared button | Route through the selected UI workflow and require evidence of function, visual fit and consistency on affected screens. |
 | New UI and backend feature | Use one feature lifecycle with visual checks and identify material data and cost decisions. |
 | Ambiguous PR timeout | Inspect the destination. Do not create a duplicate. |
+| Status | Report the last verified step and remaining gap without resuming or posting. |
+| Interrupted UI work | Keep completed changes and resume the missing mobile verification. Do not declare readiness on functional tests alone. |
 | Resume drill | Read the issue thread, then reopen required engineering artifacts from another session, detect an intentionally changed synthetic revision, stop and reconcile before resuming. |
 | End-to-end pilot | Verify baseline, plan approval, implementation, tests, visual inspection when applicable, independent review and exact delivery decision. |
 

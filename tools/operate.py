@@ -89,6 +89,16 @@ def context(args):
     return p, {"task":args.task, "revision":args.rev, "project":p["project"],
                "host":p["host"], "configuration":fingerprint}
 
+UI_SUFFIXES = {".css", ".scss", ".sass", ".less", ".html", ".htm", ".jsx", ".tsx",
+               ".vue", ".svelte", ".astro", ".svg", ".xaml", ".swiftui", ".hbs"}
+UI_FOLDERS = {"components", "pages", "screens", "styles", "views", "ui"}
+
+
+def suggests_ui(name):
+    path = Path(name.replace("\\", "/").lower())
+    return path.suffix in UI_SUFFIXES or bool(UI_FOLDERS.intersection(path.parts[:-1]))
+
+
 def required(stage, ui, design, tracker, notify):
     order = ["plan", "build", "review", "deliver"]
     stages = order[:order.index(stage)+1] if stage in order else ["plan", stage]
@@ -98,7 +108,12 @@ def required(stage, ui, design, tracker, notify):
         if "build" in stages:
             keys.append("visual_baseline")
         if "review" in stages:
-            keys.extend(["function","visual_fit","consistency","visual_review"])
+            keys.extend(["function", "visual_fit", "consistency", "visual_review",
+                         "affected_screens", "responsive"])
+            if design:
+                keys.append("design_fidelity")
+        if stage in ("resume", "unattended"):
+            keys.append("visual_recovery")
     if design:
         keys.extend(["design_access","design_reference"])
     if tracker:
@@ -109,7 +124,13 @@ def required(stage, ui, design, tracker, notify):
 
 def check(args):
     p, ctx = context(args)
-    keys = required(args.stage, args.ui, args.design, True, args.notify)
+    paths = sorted(set(args.changed))
+    if paths:
+        ctx["changed_paths"] = digest(json.dumps(paths).encode())
+    inferred = any(suggests_ui(path) for path in paths)
+    if inferred and not (args.ui or args.design):
+        print("UI checks included from supplied paths. Confirm affected screens and references.")
+    keys = required(args.stage, args.ui or inferred, args.design, True, args.notify)
     if args.stage in ("resume","unattended"):
         keys.append("issue_checkpoint")
     ctx.update(stage=args.stage, required=keys)
@@ -236,6 +257,8 @@ def main():
         cmd.add_argument("--rev",required=True)
         if name in ["audit","check"]:
             cmd.add_argument("--stage",choices=list(GROUPS),required=True)
+            cmd.add_argument("--changed", nargs="+", default=[], metavar="PATH",
+                             help="Include UI checks for likely visual files in the supplied diff")
             for flag in ["ui","design","tracker","notify"]:
                 cmd.add_argument("--"+flag, action="store_true")
         else:

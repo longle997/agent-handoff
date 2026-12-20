@@ -1,4 +1,4 @@
-# Agent Handoff · v1.2
+# Agent Handoff · v1.3
 
 Use one GitHub issue to carry an approved idea from a developer conversation to another agent or session. Start with [bot setup](BOT-SETUP.md). Once configured, give the bot [standing instructions](standing-instructions.md) and its private project profile.
 
@@ -13,25 +13,27 @@ Use one GitHub issue to carry an approved idea from a developer conversation to 
 | Approved marketplace skills | Supply the specialist methods for the capabilities selected by the workflow. |
 | Executing host | Provides repository, design, browser and communication access. Its actual results establish what ran. |
 
-For example, the developer wants a smaller button that still fits the toolbar. The brief states the expected outcome. The SDLC routes the UI work to approved skills. The bot reports whether the change works, fits its surroundings and stays consistent across affected pages, with evidence for each claim.
-
 ## How work moves
 
 ```mermaid
 flowchart TD
-    A["Developer and bot"] --> B{"New idea?"}
-    B -->|Yes| C["Brainstorm and confirm Intent, Spec and Plan"]
+    A["Developer request"] --> B{"What is needed?"}
+    B -->|Start| C["Brainstorm and confirm Intent, Spec and Plan"]
     C -->|Publication authorized| D["GitHub issue"]
-    B -->|Resume| D
-    D --> E["Bot reconciles scope and progress"]
-    K["Project knowledge"] --> E
-    E --> F["SDLC checks gates and selects capabilities"]
-    F --> G["Approved marketplace skill or allowed fallback"]
-    G --> H["Evidence and review"]
-    H -->|Gap within scope| F
-    H -->|Verified| I["Report and request any delivery decision"]
-    I -->|Authorized handoff| D
+    B -->|Resume or Status| D
+    D --> E["Reconcile decisions, code and SDLC records"]
+    E -->|Status| S["Report and stop"]
+    E -->|Authorized work| F["SDLC selects approved skills"]
+    K["Project knowledge"] --> F
+    F --> G{"Visible change?"}
+    G -->|Yes| H["Verify function, visual fit and consistency"]
+    G -->|No| I["Tests and independent review"]
+    H --> I
+    I -->|In-scope failure| F
+    I -->|Verified| J["Report and deliver within approval"]
 ```
+
+**Example** — The build passes, but the toolbar still wraps on mobile. [Status](standing-instructions.md#status) reports that gap. [Resume](standing-instructions.md#pause-and-resume) continues the mobile check and any authorized repair. [Verify UI](standing-instructions.md#verify-ui) requires fresh evidence before delivery. A [process review](standing-instructions.md#improvement-on-request) runs only if the developer asks why this keeps happening.
 
 ## Find the right section
 
@@ -50,6 +52,6 @@ flowchart TD
 
 ## 11. Validation and readiness
 
-Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.2.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
+Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.3.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
 
 This kit runs no background service. Keep real profiles, credentials and approval evidence outside this repository.
