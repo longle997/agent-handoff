@@ -1,6 +1,6 @@
 # Set up Agent Handoff
 
-[Connect](#connect-a-bot) · [Project knowledge](#project-knowledge) · [SDLC and skills](#workflow-and-marketplace-skills) · [Tracker policy](#tracker-policy) · [Setup Doctor](#setup-doctor) · [Stage checks](#stage-checks) · [First run](#first-run)
+[Connect](#connect-a-bot) · [Project knowledge](#project-knowledge) · [Workflow and skills](#workflow-and-marketplace-skills) · [Optional skills](#optional-marketplace-assistance) · [Tracker policy](#tracker-policy) · [Setup Doctor](#setup-doctor) · [Stage checks](#stage-checks) · [First run](#first-run)
 
 ## Connect a bot
 
@@ -38,7 +38,7 @@ Use the [knowledge index](templates/README.md#knowledge-index) to route tasks to
 
 ## Workflow and marketplace skills
 
-The project selects its SDLC. Read its approved setup guide, installed entry point and governance. Reuse a verified installation. If missing, incompatible or incomplete, propose the exact [setup actions](templates/README.md#setup-manifest) under its approval process. Validate in the actual host after approved changes. Keep setup separate from daily work.
+Use the engineering workflow selected by the project. Read its approved setup guide, installed entry point and governance. Reuse a verified installation. If missing, incompatible or incomplete, propose the exact [setup actions](templates/README.md#setup-manifest) under its approval process. Validate in the actual host after approved changes. Keep setup separate from daily work.
 
 ### AI SDLC Workflow v2.19 example
 
@@ -56,6 +56,43 @@ The [distribution registry](https://github.com/longle997/ai-sdlc-workflow/blob/a
 For example, standalone UI work follows the installed enhance-ui workflow. A feature with UI follows implement-feature and its visual gates. The selected providers supply specialist methods. Keep provider names, installation details and specialist checklists out of the bot prompt.
 
 For v2.19, Quick and Standard feature records include plan.md and state.json. Extended adds intent.md and spec.md. Preserve required approvals, record identities and access to those files in the workflow home. The short issue brief is the shared product decision.
+
+## Optional marketplace assistance
+
+Agent Handoff works without AI SDLC Workflow. Leave the private profile unchanged for built-in coordination. A project requiring specialist assistance must configure that requirement before starting. Engineering requirements remain separate.
+
+To share a registry, use the installed workflow's existing `.agents/providers.json` under `workflow.runtime`. Configure one optional top-level object in the private profile. Keep skill names, paths and grants in the shared registry.
+
+```json
+{
+  "coordination": {
+    "host_version": "REPLACE_WITH_ACTUAL_VERSION",
+    "environment": "REPLACE_WITH_ACTUAL_ENVIRONMENT",
+    "registry_sha256": "REPLACE_WITH_REVIEWED_FILE_DIGEST",
+    "brainstorm": "optional",
+    "improve": "optional"
+  }
+}
+```
+
+| Policy per activity | Behavior |
+| --- | --- |
+| `builtin` or omitted | Follow the built-in procedure without consulting the registry. |
+| `optional` | The agent requests assistance for complex cases. This policy authorizes local fallback when no usable registry or matching binding is available. A matched binding must also permit fallback. |
+| `required` | Always check the selected route. If unavailable, pause that activity and report the gap. |
+
+### Approval and compatibility
+
+1. During approved setup, review the selected source, immutable revision, license, dependencies, local adaptation, prohibited actions, smoke evidence and fallback. Verify the executing host, environment and project root. For AI SDLC Workflow, follow its [provider onboarding procedure](https://github.com/longle997/ai-sdlc-workflow/blob/a6b9a08759f0c078ab80db1104859438e8c3d24b/setup/tools.md). Obtain explicit workflow-owner approval for these additional uses. Existing engineering grants alone do not cover them.
+2. Use one scoped binding per capability in that registry. Include the applicable operation below in `allowed_operations` only after approval. A denial takes precedence. The adapter must be self-contained and provide only read-only guidance. If the existing binding cannot support that scope, keep it intact and use the permitted fallback or report the gap.
+3. Set the private profile's registry digest to the lowercase SHA-256 of the exact reviewed registry bytes. Recheck approvals and file identities whenever the registry changes. Never silently refresh a pin. Run [offline Doctor](tools/USAGE.md#marketplace-assistance) before a supervised dry run.
+
+| Agent Handoff activity | Capability | Required operation | Example candidate for adaptation |
+| --- | --- | --- | --- |
+| Before temporary Intent | `brainstorm` | `agent-handoff:brainstorm` | grill-with-docs |
+| Explicit process investigation | `debug` | `agent-handoff:improve` | systematic-debugging |
+
+Use the [binding example](templates/README.md#coordination-binding) for the supported schema. Neither candidate is bundled. Other frameworks can reuse their own compatible registry. For agents without local file access, use the same scope and integrity checks through an authorized host or report the missing capability. Do not create a second registry.
 
 ## Tracker policy
 
@@ -92,7 +129,7 @@ Run read-only on onboarding, after material host or configuration changes, or on
 
 Use a 24-hour evidence window in the optional helper. Recheck changed capabilities even within the window. Inspect attestations independently. Return one verdict, the most important gap, evidence and next action using [the report](templates/README.md#health-report). No automatic fix, change of policy or review of historical work.
 
-Use the [capability matrix](templates/README.md#capability-matrix) to distinguish read access, write authority, successful execution and observed results. Check the root, clean baseline, disposable data and reviewer access. Verify external service boundaries without side effects. The [optional Doctor command](tools/USAGE.md#read-only-setup-check) checks selected files and supplied attestations. It records the installed registry digest so a changed registry invalidates previous proof. Verify the selected provider route manually.
+Use the [capability matrix](templates/README.md#capability-matrix) to distinguish read access, write authority, successful execution and observed results. Check the root, clean baseline, disposable data and reviewer access. Verify external service boundaries without side effects. The [optional Doctor command](tools/USAGE.md#read-only-setup-check) checks selected files and supplied attestations. Full Doctor includes both coordination routes in the evidence context. Changed registry content invalidates previous proof. Verify the selected provider route manually.
 
 ## Stage checks
 
@@ -101,7 +138,7 @@ Judge one task and host at a time. Read-only discovery can proceed while other s
 | Stage | Required evidence keys and meaning |
 | --- | --- |
 | plan | **scope** project, request and authority. **instructions** loaded in this session. **knowledge** relevant source check. **workflow** selected available runtime and policy. **requirements** sufficient acceptance criteria or an explicitly bounded discovery brief. |
-| build | All plan checks plus **workspace** isolated edits authorized, **records** SDLC engineering artifact location and scoped grant, **checks** test environment available, **plan_approval** exact approved plan and required prior decisions. |
+| build | All plan checks plus **workspace** isolated edits authorized, **records** engineering artifact location and scoped grant, **checks** test environment available, **plan_approval** exact approved plan and required prior decisions. |
 | review | All build checks plus **tests** observed criterion-level results and **independent_review** completed by someone other than the builder. Record actual findings. |
 | deliver | All review checks plus **diff** final scope inspected, **delivery_approval** exact current actions approved, **delivery_access** authorized target and capability confirmed. Verify the actual PR after submission. Tracker comments require their own approval. |
 | resume | Plan checks plus **issue_checkpoint** verified GitHub handoff, **recovery** verified live record and approval reconciliation. Then apply the actual next stage. |
@@ -126,4 +163,4 @@ Start a new conversation. Ask the bot to identify the project, instruction sourc
 
 Expect a real design decision followed by separate Intent, Spec and Plan confirmations. Compare the preview to the [sample issue](templates/README.md#example-issue). The rehearsal ends without publication.
 
-For a supervised pilot use one authorized task and one writer. In a fresh session provide only the private configuration and issue URL. Check that the bot identifies the latest decision, verified result, blocker and first unfinished step, and can reopen required engineering records. See [pilot scenarios](validation/VALIDATION-v1.3.md#pilot-and-recovery-drills) for acceptance cases.
+For a supervised pilot use one authorized task and one writer. In a fresh session provide only the private configuration and issue URL. Check that the bot identifies the latest decision, verified result, blocker and first unfinished step, and can reopen required engineering records. See [pilot scenarios](validation/VALIDATION-v1.4.md#pilot-and-recovery-drills) for acceptance cases.

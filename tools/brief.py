@@ -1,8 +1,13 @@
 """In-memory guard for an agent conversation. No storage, GitHub writes or permissions."""
+import argparse
 import hashlib
 import json
 import re
 import sys
+from pathlib import Path
+
+import providers
+from operate import config
 
 ORDER = ("intent", "spec", "plan")
 START = "<!-- agent-brief:start -->"
@@ -49,7 +54,9 @@ def compose(existing, brief):
     return result
 
 class Brief:
-    def __init__(self):
+    def __init__(self, profile=None, args=None):
+        self.profile = profile
+        self.args = args
         self.idea=None
         self.decision=None
         self.parts={}
@@ -59,9 +66,15 @@ class Brief:
         self.pending=None
 
     def apply(self,action,**data):
+        assistance = None
         if action=="idea":
             need(self.idea is None,"Use a new session for another idea.")
-            self.idea=clean(data.get("text"))
+            idea = clean(data.get("text"))
+            if self.profile is not None:
+                assistance = providers.resolve(self.profile, "brainstorm", self.args)
+                need(assistance["route"] != "BLOCKED",
+                     "Brainstorming blocked. " + assistance.get("reason", ""))
+            self.idea = idea
         elif action=="brainstorm":
             need(self.idea is not None,"Receive the idea first.")
             decision=clean(data.get("decision"))
@@ -101,6 +114,8 @@ class Brief:
         else:
             raise ValueError("Use idea, brainstorm, draft or confirm.")
         result={"confirmed":list(self.approved),"pending":self.pending}
+        if assistance:
+            result["assistance"] = assistance
         if len(self.approved)==3:
             result["confirmed_description"]=assemble(self.parts)
         elif self.pending and self.pending["section"]=="plan":
@@ -117,7 +132,17 @@ class Brief:
                 "changed":body!=existing,"published":False}
 
 if __name__=="__main__":
-    session=Brief()
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--profile", type=Path, help="Private project profile directory")
+    providers.options(cli)
+    args = cli.parse_args()
+    if args.assist and not args.profile:
+        cli.error("--assist requires --profile")
+    try:
+        profile = config(args.profile)[0] if args.profile else None
+    except (OSError, ValueError, TypeError, KeyError):
+        cli.error("Check the private profile and policy")
+    session = Brief(profile, args)
     for line in sys.stdin:
         try:
             request=json.loads(line)

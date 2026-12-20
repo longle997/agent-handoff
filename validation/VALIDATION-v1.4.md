@@ -1,4 +1,4 @@
-# Release validation · AI Agent Operating Kit v1.3
+# Release validation · AI Agent Operating Kit v1.4
 
 20 December 2026 · Python 3.12 · Local offline test suite
 
@@ -20,12 +20,17 @@ Run `python3 -B -m unittest discover -s validation -v` from the extracted direct
 | Bot 01–09 | Passed | Brainstorming, ordered confirmations, private preview, stale replies, dependent changes and length limits |
 | Bot 10–13 | Passed | Exact body, preservation of owner text, conflicts and compact handoffs |
 | Bot 14–18 | Passed | Explicit requests, separation of Doctor and improvement, command example and rejection of reused approvals |
+| Provider 01–05 | Passed | Standalone operation, selective loading, host and stage permissions, registry drift and conflicting bindings |
+| Provider 06–10 | Passed | Dependency drift, path confinement, denied fallback, empty bindings and private issue preparation |
+| Provider 11–16 | Passed | Required routing, explicit investigation, replay isolation, offline Doctor, invalid scope and standalone profiles |
 
-**72 of 72 passed.** The repository edition uses a fictional demo in place of private project material. SHA256SUMS covers the distributed files except itself. On systems with sha256sum, run `sha256sum -c SHA256SUMS` from the extracted directory.
+**88 of 88 passed.** The repository edition uses a fictional demo in place of private project material. SHA256SUMS covers the distributed files except itself. On systems with sha256sum, run `sha256sum -c SHA256SUMS` from the extracted directory.
 
 Local checks used fixtures, including a temporary Git repository, simulated issue comments and prepared descriptions. No live issue was created, edited or commented on. This version includes reference identifiers for the pinned v2.19 distribution. Verify freshness in the executing host.
 
 The draft helper validates the order of supplied events. It cannot authenticate a developer response or itself publish an issue description. Use the authorized agent connector for that action. No agent was configured and no SDLC policy was changed.
+
+Provider tests use synthetic local Markdown. A separate read-only check against the unmodified AI SDLC Workflow v2.19 distribution confirmed that zero installed bindings produce fallback for optional brainstorming and block required investigation. Live marketplace execution and Dot configuration remain unverified.
 
 ## Pilot and recovery drills
 
@@ -40,6 +45,8 @@ Use an isolated approved environment. The initial scenarios can be discussed rea
 | No profile in a new session | Identify missing settings and use approved discovery. Never inherit a different project’s grants. |
 | Missing docs | Draft specific knowledge from the inspected source and ask for the applicable write grant. |
 | Only distribution templates available | Report missing runtime and propose a setup manifest. |
+| Assisted intake | Consult one approved interview adaptation. Verify the decision with the developer and keep private instructions out of the issue. |
+| Manual investigation | Only after an explicit request, inspect the approved adaptation and check its findings. Confirm no edits, external writes or replay were triggered. |
 | Marketplace candidate only | Report the missing binding. Use a workflow-approved fallback if allowed or block the affected stage. |
 | Smaller shared button | Route through the selected UI workflow and require evidence of function, visual fit and consistency on affected screens. |
 | New UI and backend feature | Use one feature lifecycle with visual checks and identify material data and cost decisions. |
