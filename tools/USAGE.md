@@ -2,7 +2,7 @@
 
 Run from the extracted kit directory. Use [bot setup](../BOT-SETUP.md) for project configuration, evidence and scope. Offline tools need only Python 3.9+ and the standard library. Live issue commands require Git and an authenticated GitHub CLI for github.com. A connector-only agent can follow the [standing instructions](../standing-instructions.md) directly.
 
-[Initialize](#initialize-a-private-profile) · [Inspect](#inspect-a-local-layout) · [Audit](#audit-one-stage) · [Doctor](#read-only-setup-check) · [Brief](#idea-conversation-helper) · [Status and resume](#recover-from-a-github-issue) · [Improve](#optional-improvement-review) · [Comment](#draft-and-review-a-comment)
+[Initialize](#initialize-a-private-profile) · [Inspect](#inspect-a-local-layout) · [Audit](#audit-one-stage) · [Doctor](#read-only-setup-check) · [Optional skills](#marketplace-assistance) · [Brief](#idea-conversation-helper) · [Status and resume](#recover-from-a-github-issue) · [Improve](#optional-improvement-review) · [Comment](#draft-and-review-a-comment)
 
 ## Initialize a private profile
 
@@ -64,6 +64,31 @@ python3 -B tools/issue_ops.py doctor "$PROFILE" --issue 7 --rev "$REV" --project
 ```
 
 CHECKS_MET exits 0. HOLD and PARTIAL exit 2. A command or input error needs investigation. Read the observations as well as the verdict.
+
+## Marketplace assistance
+
+Use [the private profile settings](../BOT-SETUP.md#optional-marketplace-assistance) and the root variables from the [Doctor example](#read-only-setup-check). These commands run independently. The first checks routes offline without a GitHub issue. The second starts an interactive idea session. Use the third only after an explicit process review request.
+
+```bash
+python3 -B tools/issue_ops.py doctor "$PROFILE" --coordination-only --project-root "$APP" --runtime-root "$RUNTIME"
+
+python3 -B tools/brief.py --profile "$PROFILE" --assist --project-root "$APP" --runtime-root "$RUNTIME"
+
+python3 -B tools/issue_ops.py improve "$PROFILE" --request "Investigate repeated UI corrections" --assist --project-root "$APP" --runtime-root "$RUNTIME"
+```
+
+Keep `--profile` on configured idea sessions. Omit `--assist` for routine work. A required route is always checked. The offline Doctor reports both policies without returning instruction text. CHECKS_MET covers routing only, PARTIAL indicates a fallback and HOLD flags a blocked route.
+
+The first idea response or requested investigation contains private `assistance` data.
+
+| Route | Agent action |
+| --- | --- |
+| BUILTIN | Use the existing procedure. |
+| ADAPTED | Check the approval and actual host. Apply the returned Markdown privately within `limits`, then reconcile `expected_output` against the evidence. |
+| FALLBACK | Report the reason and use the permitted built-in procedure. |
+| BLOCKED | Pause the affected activity. Resolve the missing permission, conflicting bindings or stale evidence. |
+
+The CLI verifies local identities and supplies guidance to the agent. It never launches a plugin, executes provider code, authenticates the owner or makes a model call. Report actual adapted use only after the agent applies the guidance. Keep ordinary replay and sample reporting separate from investigation.
 
 ## Idea conversation helper
 

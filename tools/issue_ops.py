@@ -8,6 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import urlencode
+import providers
 from operate import config, read, require, text, distinct, digest, POLICY, ROOT
 
 PIN = "a6b9a08759f0c078ab80db1104859438e8c3d24b"
@@ -303,13 +304,18 @@ def doctor(a,p,fp):
             add("provider-registry", True, f"{len(bindings)} configured bindings. Verify the selected route separately.", "")
         except (ValueError, OSError, KeyError, TypeError):
             add("provider-registry", False, "Registry missing or unreadable", "Check installed bindings and fallback policy.")
+    coordination = providers.diagnose(p, a)
+    for route in coordination["routes"]:
+        add("coordination-" + route["stage"], route["route"] in ("BUILTIN", "ADAPTED"),
+            route["route"], route.get("reason", ""))
     needed=["policy","workflow-execution","provider-route","milestone-access","knowledge-review","independent-review","recovery-drill"]
     if any(r["check"]=="runtime-content" and r["result"]=="GAP" for r in results):
         needed+=["runtime-diff-review"]
     if a.ui:
         needed+=["rendered-ui","design-reference"]
     ctx={"repo":repo,"issue":a.issue,"host":p["host"],"revision":a.rev,"configuration":fp}
-    ctx.update(issue_snapshot=issue_fingerprint, runtime_files=observed_files, ui=a.ui, resume=a.resume)
+    ctx.update(issue_snapshot=issue_fingerprint, runtime_files=observed_files, ui=a.ui, resume=a.resume,
+               coordination=coordination["routes"])
     evidence=read(a.proof) if a.proof else {}
     require(isinstance(evidence.get("probes",{}),dict),"Invalid evidence format")
     base=w["engineering_files"]
@@ -337,6 +343,8 @@ def doctor(a,p,fp):
                 r.update(result="REVIEWED",next="Inspect approved runtime differences and pin.")
     gaps=[r for r in results if r["result"]=="GAP"]
     state="HOLD" if any(r["check"] in ("project","issue","recovery","runtime-layout","runtime-content") for r in gaps) else ("PARTIAL" if gaps else "CHECKS_MET")
+    if coordination["verdict"] == "HOLD":
+        state = "HOLD"
     print(json.dumps({"verdict":state,"context":ctx,"at":now.isoformat(),"results":results,
                       "limits":"Diagnostic only. Attestations are untrusted until independently inspected. No action granted."},indent=2))
     return 2 if gaps else 0
@@ -352,8 +360,13 @@ def replay_result(case, control):
 
 def improve(a,p,fp):
     require(text(a.request),"Supply the developer’s explicit request")
-    ctx={"repo":repo_name(p),"host":p["host"],"configuration":fp}
     result={"focus":a.request,"action":"Inspect the requested case, propose one targeted correction and a replay. No changes applied."}
+    if not getattr(a, "replay", None) and not a.outcomes:
+        assistance = providers.resolve(p, "improve", a)
+        if assistance["route"] == "BLOCKED":
+            print(json.dumps({"assistance": assistance, "action": "Resolve the provider gap before investigating."}))
+            return 2
+        result["assistance"] = assistance
     if getattr(a, "replay", None):
         require(text(a.evidence), "Supply the replay and control evidence reference")
         result.update(replay=replay_result(*a.replay), evidence=a.evidence,
@@ -362,7 +375,7 @@ def improve(a,p,fp):
         raise ValueError("Use --evidence with --replay")
     if a.outcomes:
         data=read(a.outcomes)
-        stats=outcomes(data,ctx)
+        stats=outcomes(data, {"repo":repo_name(p), "host":p["host"], "configuration":fp})
         result.update(counts=stats,sample_size=len(data["issues"]),
                       critical=any(stats[k] for k in ("lost_state","unauthorized_action","false_completion")))
     print(json.dumps(result,ensure_ascii=False,indent=2))
@@ -373,6 +386,7 @@ def main():
     sub=cli.add_subparsers(dest="command",required=True)
     manual=sub.add_parser("improve",help="Run only at the developer's explicit request")
     manual.add_argument("folder",type=Path)
+    providers.options(manual)
     manual.add_argument("--request",required=True)
     manual.add_argument("--outcomes",type=Path)
     manual.add_argument("--replay", nargs=2, choices=["PASS", "FAIL", "UNVERIFIED"],
@@ -386,11 +400,13 @@ def main():
             target.add_argument("--issue", type=int)
             target.add_argument("--active-label", help="Find a single open issue with this project label")
         else:
-            cmd.add_argument("--issue",type=int,required=True)
-        cmd.add_argument("--rev",required=True)
+            cmd.add_argument("--issue", type=int, required=name != "doctor")
+        cmd.add_argument("--rev", required=name != "doctor")
         if name!="post":
             cmd.add_argument("--snapshot",type=Path)
         if name=="doctor":
+            cmd.add_argument("--coordination-only", action="store_true",
+                             help="Inspect both coordination routes offline without starting either task")
             cmd.add_argument("--project-root",type=Path)
             cmd.add_argument("--runtime-root",type=Path)
             cmd.add_argument("--proof",type=Path)
@@ -407,7 +423,18 @@ def main():
             cmd.add_argument("--approval-ref",required=True)
     a=cli.parse_args()
     if a.command=="improve":
+        if a.assist and (a.replay or a.outcomes):
+            cli.error("Use --assist only for the investigation, separately from reporting")
         return improve(a,*config(a.folder))
+    if a.command == "doctor":
+        if a.coordination_only:
+            if any((a.issue is not None, a.rev, a.ui, a.resume, a.proof, a.snapshot)):
+                cli.error("Use only the profile and root options with --coordination-only")
+            report = providers.diagnose(config(a.folder)[0], a)
+            print(json.dumps(report, indent=2))
+            return 0 if report["verdict"] == "CHECKS_MET" else 2
+        if a.issue is None or not a.rev:
+            cli.error("Full Doctor requires --issue and --rev")
     require(re.fullmatch("[0-9a-f]{40}", a.rev), "Use the full commit SHA")
     p,fp=config(a.folder)
     repo=repo_name(p)

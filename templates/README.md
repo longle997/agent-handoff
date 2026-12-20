@@ -4,7 +4,7 @@ Copy only the section you need. The [standing instructions](../standing-instruct
 
 [Issue description](#issue-description) · [Example issue](#example-issue) · [Resume note](#resume-note) · [Verification](#verification)
 
-[Setup manifest](#setup-manifest) · [Knowledge index](#knowledge-index) · [Capability matrix](#capability-matrix) · [Health report](#health-report) · [Readiness report](#readiness-report) · [Pilot log](#pilot-log)
+[Setup manifest](#setup-manifest) · [Knowledge index](#knowledge-index) · [Capability matrix](#capability-matrix) · [Binding example](#coordination-binding) · [Health report](#health-report) · [Readiness report](#readiness-report) · [Pilot log](#pilot-log)
 
 ## Issue description
 
@@ -175,3 +175,36 @@ Task and goal • selected host • workflow pin • branch • approved plan re
 
 List skipped steps. A dry run cannot qualify as a delivered pilot.
 ```
+
+## Coordination binding
+
+This incomplete example shows the fields Agent Handoff reads from **one existing binding**. Retain the workflow's other required fields including update provenance. Never use these placeholders as approval or create a separate registry.
+
+```json
+{
+  "capability": "brainstorm",
+  "host": "HOST_FROM_PROFILE",
+  "host_version": "ACTUAL_VERSION",
+  "environment": "ACTUAL_ENVIRONMENT",
+  "root_scope": "/absolute/resolved/project",
+  "status": "PENDING",
+  "mode": "adapted",
+  "source_url": "REVIEWED_ORIGIN",
+  "revision": "IMMUTABLE_COMMIT",
+  "license": "VERIFIED_LICENSE",
+  "approval_ref": "PENDING",
+  "smoke_evidence": "PENDING",
+  "canonical_entry": ".agents/local/interview/SKILL.md",
+  "content_identity": "ENTRY_SHA256",
+  "dependency_entries": [".agents/local/interview/adapter.md"],
+  "dependency_identities": {".agents/local/interview/adapter.md": "ADAPTER_SHA256"},
+  "adapter_path": ".agents/local/interview/adapter.md",
+  "allowed_operations": ["agent-handoff:brainstorm"],
+  "denied_operations": ["write", "network", "execute"],
+  "fallback": "builtin"
+}
+```
+
+Use schema version 1 and a `bindings` array. Match the profile host, host version, environment and resolved project path exactly. Use a 40- or 64-character lowercase hexadecimal commit identity and lowercase SHA-256 digests of raw file bytes. List every dependency once. The Markdown adapter may be the canonical entry or a listed dependency. Use regular files under the approved runtime's `.agents/` directory, without symlinks. Limit each file to 4 MB and the self-contained adapter to 32 KiB.
+
+Only set READY after smoke checks and an actual approval covering the named operation. For an improvement adapter use `debug` and `agent-handoff:improve`. Any matched fallback value other than `builtin` prevents automatic fallback. See [setup](../BOT-SETUP.md#optional-marketplace-assistance).

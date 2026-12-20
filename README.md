@@ -1,6 +1,8 @@
-# Agent Handoff · v1.3
+# Agent Handoff · v1.4
 
 Use one GitHub issue to carry an approved idea from a developer conversation to another agent or session. Start with [bot setup](BOT-SETUP.md). Once configured, give the bot [standing instructions](standing-instructions.md) and its private project profile.
+
+**Start without a registry.** Agent Handoff has built-in brainstorming and developer-requested improvement reviews. To add specialist guidance for either activity, [connect the existing marketplace registry](BOT-SETUP.md#optional-marketplace-assistance). The two choices are independent. Setup never downloads or activates a skill automatically.
 
 ## Who owns each decision?
 
@@ -9,8 +11,8 @@ Use one GitHub issue to carry an approved idea from a developer conversation to 
 | Developer | Chooses the outcome, constraints and authorized actions. |
 | Agent Handoff | Facilitates decisions, publishes the agreed brief when permitted and recovers progress from GitHub. |
 | Project knowledge | Explains the product, business rules and project conventions. |
-| Installed SDLC workflow | Selects the lifecycle, gates, required records, evidence and capability for each stage. |
-| Approved marketplace skills | Supply the specialist methods for the capabilities selected by the workflow. |
+| AI SDLC Workflow or another selected workflow | Selects the lifecycle, gates, required records, evidence and capability for each stage. |
+| Approved marketplace skills | Supply specialist methods. Agent Handoff accepts only separately approved, read-only guidance for coordination. |
 | Executing host | Provides repository, design, browser and communication access. Its actual results establish what ran. |
 
 ## How work moves
@@ -23,7 +25,7 @@ flowchart TD
     B -->|Resume or Status| D
     D --> E["Reconcile decisions, code and SDLC records"]
     E -->|Status| S["Report and stop"]
-    E -->|Authorized work| F["SDLC selects approved skills"]
+    E -->|Authorized work| F["Engineering workflow selects approved skills"]
     K["Project knowledge"] --> F
     F --> G{"Visible change?"}
     G -->|Yes| H["Verify function, visual fit and consistency"]
@@ -52,6 +54,6 @@ flowchart TD
 
 ## 11. Validation and readiness
 
-Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.3.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
+Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.4.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
 
 This kit runs no background service. Keep real profiles, credentials and approval evidence outside this repository.
