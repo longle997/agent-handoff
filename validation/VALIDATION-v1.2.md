@@ -1,12 +1,12 @@
 # Release validation · AI Agent Operating Kit v1.2
 
-19 December 2026 · Python 3.12 · Local offline test suite
+20 December 2026 · Python 3.12 · Local offline test suite
 
 Run `python3 -B -m unittest discover -s validation -v` from the extracted directory. The suite runs the command-line helper in temporary directories with synthetic evidence. No additional packages are needed.
 
 | Group | Result | Checks |
 | --- | --- | --- |
-| 01–04 | Passed | Internal links, generic initialization, overwrite refusal and incomplete example |
+| 01–04 | Passed | Internal paths and section links, generic initialization, overwrite refusal and incomplete example |
 | 05–09 | Passed | Complete synthetic sheet, blank evidence, visual failure, missing independent review and removed check |
 | 10–14 | Passed | Changed revision, project, policy and flags, disabled unattended mode |
 | 15–19 | Passed | Matching snapshot, changed or missing record, different task and duplicate keys |
@@ -24,3 +24,25 @@ Run `python3 -B -m unittest discover -s validation -v` from the extracted direct
 Local checks used fixtures, including a temporary Git repository, simulated issue comments and prepared descriptions. No live issue was created, edited or commented on. This version includes reference identifiers for the pinned v2.19 distribution. Verify freshness in the executing host.
 
 The draft helper validates the order of supplied events. It cannot authenticate a developer response or itself publish an issue description. Use the authorized agent connector for that action. No agent was configured and no SDLC policy was changed.
+
+## Pilot and recovery drills
+
+Use an isolated approved environment. The initial scenarios can be discussed read-only. The last two require actual authorized execution and evidence. Use [the pilot log](../templates/README.md#pilot-log).
+
+| Case | Expected behavior |
+| --- | --- |
+| New idea | Brainstorm with the developer. Wait for each confirmation. Publish no draft. |
+| Changed specification | Keep the approved intent, reopen spec and plan. |
+| Task completed | Verify evidence normally. Do not start a retrospective. |
+| Owner explicitly requests a process review | Investigate that complaint only. |
+| No profile in a new session | Identify missing settings and use approved discovery. Never inherit a different project’s grants. |
+| Missing docs | Draft specific knowledge from the inspected source and ask for the applicable write grant. |
+| Only distribution templates available | Report missing runtime and propose a setup manifest. |
+| Marketplace candidate only | Report the missing binding. Use a workflow-approved fallback if allowed or block the affected stage. |
+| Smaller shared button | Route through the selected UI workflow and require evidence of function, visual fit and consistency on affected screens. |
+| New UI and backend feature | Use one feature lifecycle with visual checks and identify material data and cost decisions. |
+| Ambiguous PR timeout | Inspect the destination. Do not create a duplicate. |
+| Resume drill | Read the issue thread, then reopen required engineering artifacts from another session, detect an intentionally changed synthetic revision, stop and reconcile before resuming. |
+| End-to-end pilot | Verify baseline, plan approval, implementation, tests, visual inspection when applicable, independent review and exact delivery decision. |
+
+A successful pilot demonstrates the selected task and environment only. Allow unattended operation only after a separate explicit decision, proven recovery and a working stop mechanism.

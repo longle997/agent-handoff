@@ -52,10 +52,29 @@ class Tests(unittest.TestCase):
         return args
 
     def test_01_links(self):
+        # Check local paths and GitHub fragments, excluding copyable code samples.
+        docs = {}
         for source in ROOT.rglob("*.md"):
-            for rel in re.findall(r"\]\(([^)]+)\)",source.read_text(encoding="utf-8")):
-                if not rel.startswith("https://"):
-                    self.assertTrue((source.parent/rel.split("#")[0]).is_file(),str(source)+" "+rel)
+            body = source.read_text(encoding="utf-8")
+            docs[source] = re.sub(r"^```[^\n]*\n.*?^```[ \t]*$", "", body, flags=re.M | re.S)
+        anchors = {}
+        for source, body in docs.items():
+            headings = re.findall(r"^#{1,6} +(.+)$", body, re.M)
+            anchors[source] = {
+                re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-")
+                for heading in headings
+            }
+        for source, body in docs.items():
+            for link in re.findall(r"\]\(([^)]+)\)", body):
+                if link.startswith("https://"):
+                    continue
+                path, _, fragment = link.partition("#")
+                target = (source.parent / path).resolve() if path else source
+                with self.subTest(source=source.relative_to(ROOT), link=link):
+                    self.assertIn(ROOT, target.parents)
+                    self.assertTrue(target.is_file())
+                    if fragment:
+                        self.assertIn(fragment, anchors.get(target, set()))
 
     def test_02_generic_init(self):
         self.call(0,"init",self.d/"generic")

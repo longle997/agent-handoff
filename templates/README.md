@@ -1,0 +1,177 @@
+# Copyable templates
+
+Copy only the section you need. The [standing instructions](../standing-instructions.md) govern task coordination. Keep private evidence in its authorized location. The [setup guide](../BOT-SETUP.md) links to the machine-readable profile and policy.
+
+[Issue description](#issue-description) · [Example issue](#example-issue) · [Resume note](#resume-note) · [Verification](#verification)
+
+[Setup manifest](#setup-manifest) · [Knowledge index](#knowledge-index) · [Capability matrix](#capability-matrix) · [Health report](#health-report) · [Readiness report](#readiness-report) · [Pilot log](#pilot-log)
+
+## Issue description
+
+```markdown
+## Intent
+
+[One sentence stating the user’s desired outcome and why it matters.]
+
+## Spec
+
+- [Main behavior and observable success condition.]
+- [Important edge case or constraint.]
+- [Optional reference or behavior to preserve.]
+
+## Plan
+
+1. [Implement the smallest useful change.]
+2. [Integrate it with the affected workflow.]
+3. [Verify the main behavior and important edge case.]
+```
+
+## Example issue
+
+```markdown
+## Intent
+
+Help travelers find today’s activities quickly without scrolling through the entire itinerary.
+
+## Spec
+
+- Show “Hôm nay” beside today’s date using the trip’s time zone.
+- Hide the label when today falls outside the trip.
+- Preserve the selected day, existing navigation and mobile layout.
+
+## Plan
+
+1. Reuse the itinerary’s day comparison logic.
+2. Add the label to the existing day picker.
+3. Test midnight boundaries and inspect narrow phone and desktop layouts.
+```
+
+## Resume note
+
+```markdown
+**Done** — Day label renders on desktop and mobile.
+
+**Next** — Verify midnight in the trip time zone.
+
+**Blocked** — [Optional blocker or one evidence link. Omit if unnecessary.]
+```
+
+## Verification
+
+```markdown
+Task • approved plan revision • tested revision/diff • reviewer • date
+
+| Criterion | Surface, state and viewport | Expected | Observed | Test or before/after links | Result | Repair and recheck |
+| --- | --- | --- | --- | --- | --- | --- |
+| | | | | | UNVERIFIED | |
+
+For UI changes summarize function, visual fit and consistency independently. List all affected, comparison-only and excluded surfaces. Record the reviewer’s actual findings and required owner acceptance. Identify any untested cases explicitly. Attach this evidence to the workflow’s existing review record where permitted.
+```
+
+## Setup manifest
+
+```markdown
+Project • host • root • revision • manifest version • requested outcome
+
+| ID | Exact command or action | Files or service and scope | Dependencies and version | Data, permission and cost | Verification and reversal | Decision reference |
+| --- | --- | --- | --- | --- | --- | --- |
+| A01 | | | | | | Pending |
+
+Record approval for the exact revision and action IDs. For the selected SDLC, use its full required manifest as the authority. This table can point to it. Defer any unapproved dependent operation.
+```
+
+## Knowledge index
+
+```markdown
+Project / roots • inspected revision • last review • owner
+
+| Task or domain | Required sections | Source and tests | Confidence | Open decision |
+| --- | --- | --- | --- | --- |
+| Product journey | | | | |
+| Business rule | | | | |
+| Interface and data | | | | |
+| User interface | | | | |
+| Development and validation | | | | |
+
+For each rule, record expected behavior, one example, edge cases, current code reference and observed result. Label approved intent, source observation, runtime evidence, inference and unknown separately. Link the authoritative section instead of copying it.
+```
+
+## Capability matrix
+
+```markdown
+Project • host • task • branch and revision • timestamp • operator
+
+| Capability | Allowed scope | Actual probe | Observed result | Evidence link | Status | Blocks or next action |
+| --- | --- | --- | --- | --- | --- | --- |
+| Instructions and persistence | | | | | UNVERIFIED | |
+| Backlog read | | | | | UNVERIFIED | |
+| Repository read | | | | | UNVERIFIED | |
+| Branch delivery | | | | | UNVERIFIED | |
+| Project knowledge | | | | | UNVERIFIED | |
+| SDLC runtime | | | | | UNVERIFIED | |
+| Marketplace binding or approved fallback | | | | | UNVERIFIED | |
+| Test runner | | | | | UNVERIFIED | |
+| Disposable data | | | | | UNVERIFIED | |
+| Design read | | | | | UNVERIFIED | |
+| Design edit | | | | | UNVERIFIED | |
+| Browser capture | | | | | UNVERIFIED | |
+| Image inspection | | | | | UNVERIFIED | |
+| Independent review | | | | | UNVERIFIED | |
+| GitHub checkpoint and cross-session recovery | | | | | UNVERIFIED | |
+| External notification | | | | | UNVERIFIED | |
+```
+
+## Health report
+
+```markdown
+**Verdict** — HOLD, PARTIAL or CHECKS_MET, for the stated host, project, revision and requested action.
+
+- **Verified** — checks actually observed and links.
+- **Gap** — what is unverified or blocked and why it matters.
+- **Next** — the smallest permitted action.
+
+Keep private configuration details out of the issue. A readiness result is neither approval nor a retrospective.
+```
+
+## Readiness report
+
+```markdown
+Project • task • host • scope flags • observed revision • timestamp
+
+**Next allowed action** — state exactly what can proceed.
+
+**Evidence** — link the capability matrix, approved setup scope, workflow revision and criterion results.
+
+| Stage | Status | Gap and consequence | Owner | Next proof |
+| --- | --- | --- | --- | --- |
+| Discovery | | | | |
+| Planning | | | | |
+| Implementation | | | | |
+| Verification and review | | | | |
+| Delivery | | | | |
+| Recovery | | | | |
+| Unattended work | | | | |
+
+**First decision needed** — recommendation, alternatives, consequence and evidence link. Leave blank when none.
+
+**Do not claim** — name any untested host, permission, integration or result.
+```
+
+## Pilot log
+
+```markdown
+Task and goal • selected host • workflow pin • branch • approved plan revision
+
+| Checkpoint | Actual result and evidence | Gaps and owner |
+| --- | --- | --- |
+| Task discovery and knowledge | | |
+| Setup and task-record permissions | | |
+| Baseline and scope | | |
+| Plan approval | | |
+| Authorized implementation | | |
+| GitHub checkpoint and session recovery | | |
+| Verification and independent review | | |
+| Delivery decision and receipt if authorized | | |
+
+List skipped steps. A dry run cannot qualify as a delivered pilot.
+```

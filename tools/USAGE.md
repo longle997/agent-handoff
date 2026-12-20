@@ -1,6 +1,47 @@
-# GitHub checkpoint and doctor commands
+# Command reference
 
-Use Python 3.9+, Git and an authenticated GitHub CLI for live commands. The helper targets github.com. For an agent with a connector instead, follow the manual procedures. No service credentials go into the profile. Use only trusted installations and authorized local roots. Read access still requires permission.
+Run from the extracted kit directory. Use [bot setup](../BOT-SETUP.md) for project configuration, evidence and scope. Offline tools need only Python 3.9+ and the standard library. Live issue commands require Git and an authenticated GitHub CLI for github.com. A connector-only agent can follow the [standing instructions](../standing-instructions.md) directly.
+
+[Initialize](#initialize-a-private-profile) · [Inspect](#inspect-a-local-layout) · [Audit](#audit-one-stage) · [Doctor](#read-only-setup-check) · [Brief](#idea-conversation-helper) · [Resume](#recover-from-a-github-issue) · [Comment](#draft-and-review-a-comment)
+
+## Initialize a private profile
+
+Local setup uses Python 3.9 or later and the standard library. From the extracted top-level folder, run one of the following after authorizing the new private directory. Replace the path with a new, owner-only location whose parent exists.
+
+```bash
+python3 tools/operate.py init ../private-demo --template demo
+```
+
+For a blank project use `python3 tools/operate.py init ../private-new-project`. The helper refuses to overwrite an existing folder. It writes a proposed profile and baseline policy only. The .yaml files use the JSON subset of YAML so Python can read them without a package install. Keep quoted keys, double-quoted strings and JSON booleans when editing. Avoid YAML comments, shortcuts and unquoted fields. No credentials belong here.
+
+## Inspect a local layout
+
+Replace the two example paths with authorized local roots. The workflow home contains its own AGENTS.md and installed .agents folder. To inspect only the project, omit the runtime option.
+
+```bash
+python3 tools/operate.py inspect ../private-demo --project-root /path/to/project --runtime-root /path/to/workflow-home --skill implement-feature --ui
+```
+
+This read-only check looks for nonempty readable files within the supplied roots. Its optional runtime layout check supports the selected v2.19 distribution. Check other workflow layouts manually. Presence cannot prove correct installation, revision or native skill execution.
+
+## Audit one stage
+
+Use an approved output location. Substitute an actual revision and task identifier. In this illustrative example the revision is a fictional snapshot.
+
+```bash
+python3 tools/operate.py audit ../private-demo ../private-demo/issue7-plan.json --task issue-7 --rev abc1234 --stage plan --design --tracker
+python3 tools/operate.py check ../private-demo ../private-demo/issue7-plan.json --task issue-7 --rev abc1234 --stage plan --design --tracker
+```
+
+The first command creates a blank evidence sheet. An immediate check should return **2**. Record actual results in each row. For each PASS include a dated reference to proof. For other statuses include the gap and next action. Keep the generated context unchanged. Recheck using the same arguments. Use new filenames when changing stages or scope.
+
+Stages are `plan`, `build`, `review`, `deliver`, `resume` and `unattended`. Use `--ui` for visual work, `--design` for an external reference, `--tracker` for issue-driven work and `--notify` for external contact. Design implies UI. These selectors control the requested checklist. The helper cannot infer omitted requirements.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | Command succeeded. For a sheet, required entries are present. Inspect their truth, freshness and permissions manually. |
+| 1 | File, configuration, context mismatch or unsafe input. Resolve before rechecking. |
+| 2 | Missing proof, failed check, record drift or invalid command syntax. Read the message. |
 
 ## Read-only setup check
 
@@ -18,7 +59,7 @@ Use --resume when an existing checkpoint is expected. Use --ui for visual scope.
 
 The local project check expects a matching GitHub origin, current head and clean working tree. It checks the configured index link and relative Markdown entries. Resolve working tree differences without discarding work. The v2.19 runtime check compares Git blob IDs for the feature workflow, linked execution, governance, knowledge and task record files, plus visual assurance for UI. Check the entire installed workflow separately. Line ending differences or approved customizations may require manual review.
 
-For further verification, use the output’s context object in a private copy of [the evidence template](../templates/health-proof.json). Fill observed using a timezone-aware timestamp, status using PASS only where verified and proof with a reference an independent reviewer can inspect. Use the [probe descriptions](../setup/health-check.md). Never assume that a supplied value authenticates itself.
+For further verification, use the output’s context object in a private copy of [the evidence template](../templates/health-proof.json). Fill observed using a timezone-aware timestamp, status using PASS only where verified and proof with a reference an independent reviewer can inspect. Use the [probe descriptions](../BOT-SETUP.md#setup-doctor). Never assume that a supplied value authenticates itself.
 
 ```bash
 python3 -B tools/issue_ops.py doctor "$PROFILE" --issue 7 --rev "$REV" --project-root "$APP" --runtime-root "$RUNTIME" --ui --proof /private/current-proofs.json
@@ -28,7 +69,7 @@ CHECKS_MET exits 0. HOLD and PARTIAL exit 2. A command or input error needs inve
 
 ## Idea conversation helper
 
-The agent can follow the [conversation guide](../operations/idea-to-issue.md) directly. The optional Python helper guards stage order. Run `python3 -B tools/brief.py` in one session. Feed one JSON object per line. Use only real developer replies in actual use. The helper never authenticates an approval, saves a draft or publishes an issue. Close the process to discard state.
+The agent can follow the [conversation guide](../standing-instructions.md#new-ideas) directly. The optional Python helper guards stage order. Run `python3 -B tools/brief.py` in one session. Feed one JSON object per line. Use only real developer replies in actual use. The helper never authenticates an approval, saves a draft or publishes an issue. Close the process to discard state.
 
 Illustrative exchange with synthetic reply IDs
 
@@ -63,6 +104,8 @@ python3 -B tools/issue_ops.py resume "$PROFILE" --issue 7 --rev "$REV"
 ```
 
 Inspect the issue body, all human decisions, linked PRs and authoritative SDLC records yourself. This command displays the latest structured checkpoint. It returns a nonzero status for missing or inconsistent history. A different revision or subsequent activity requires reconciliation. Manual checkpoints remain reviewable via GitHub even when no machine marker exists.
+
+The helper verifies structured comments using a hidden marker, previous ID, revision, target and body digest. Preserve the marker. Reconcile manual comments and intervening activity directly. A digest cannot authenticate consent or prove a complete history. GitHub comments have no atomic lock across writers.
 
 ## Draft and review a comment
 

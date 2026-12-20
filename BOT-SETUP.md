@@ -1,37 +1,128 @@
-# Apply Agent Handoff to a bot
+# Set up Agent Handoff
 
-Use one project-scoped configuration per bot and project. This repository contains instructions and optional tools. A bot needs access to the instructions each time it starts work.
+[Connect](#connect-a-bot) · [Project knowledge](#project-knowledge) · [SDLC and skills](#workflow-and-marketplace-skills) · [Tracker policy](#tracker-policy) · [Setup Doctor](#setup-doctor) · [Stage checks](#stage-checks) · [First run](#first-run)
 
-## 1. Select a source
+## Connect a bot
 
-- If the bot can read GitHub, give it the [kit entry point](https://github.com/longle997/agent-handoff/blob/main/standing-instructions.md) and your target application repository. Record the reviewed kit commit for repeatable use.
-- If it accepts only files or text, customize the [short handoff](examples/demo/agent-handoff.md) privately. Attach that copy or paste it into the bot’s project instructions. If you have a project-specific handoff, use that instead of the demo.
-- Python and GitHub CLI are optional. A bot with an authorized GitHub connector can perform the issue workflow directly. A chat-only bot can provide a brief for you to review and publish manually.
+Clone or extract the kit outside the application repository. Record the reviewed kit revision. Give the bot access to [standing instructions](standing-instructions.md) and a private configuration per project and executing host. For a file-only bot, supply these documents directly. Use the host's project instruction field if available. If the host cannot retain instructions, supply them each session.
 
-## 2. Give it the operating rules
+Replace the placeholders and paste this into the target bot.
 
-Replace the two placeholders. Keep account credentials, approvals and private profiles outside this repository.
-
-> For PROJECT_NAME in OWNER/REPO, follow the standing instructions from https://github.com/longle997/agent-handoff and my private project handoff. Apply them only to this project. If supported, retain this project-specific preference and tell me where it is stored. Report any access or persistence limits.
+> For PROJECT in OWNER/REPO, use the reviewed Agent Handoff kit at KIT_LOCATION and my private project profile. Read standing-instructions.md for daily coordination and BOT-SETUP.md for setup. Apply these instructions only here and tell me what persists.
 >
-> For new ideas brainstorm with me first. Confirm Intent, Spec and Plan in separate turns. At the plan stage show the final brief and exact GitHub destination. Publish only when I have authorized that action and the project policy permits it. Use GitHub Issues for task progress. On a real handoff keep only Done, Next and an optional blocker or link. Use the selected SDLC for engineering. Run continuous improvement only when I explicitly request a process review.
->
-> Start with a read-only Setup Doctor check. Identify the project knowledge index, selected workflow and actual runtime, repository and issue access, testing tools and recovery limits. Distinguish verified access from missing evidence. Return HOLD, PARTIAL or CHECKS_MET, evidence and one next step. Do not start development, install tools, write to GitHub, send messages or schedule anything.
+> Start with a read-only Setup Doctor audit. Find the project knowledge, installed workflow and approved marketplace skill bindings. Distinguish source access, actual execution and untested capabilities. Report the verdict, evidence, gaps and one next action. Propose any missing setup without applying it. Do not start development, install tools, edit files, write to services, contact anyone or schedule work.
 
-A link to the kit alone cannot establish persistent instructions. If the host provides a project instruction field, put the rules there. If it has no persistence, supply your private copy at the beginning of each session.
+### Private configuration
 
-## 3. Test in a new conversation
+Use the [blank profile](templates/project-profile.yaml) and [baseline policy](templates/approval-policy.yaml), or adapt the [fictional travel demo](examples/demo/project-profile.yaml). You can prepare a draft in chat or use the [optional local commands](tools/USAGE.md#initialize-a-private-profile). Never commit private values or credentials.
 
-With no reminder of the workflow, ask the bot to identify the project and its source of instructions. Then try this rehearsal.
+| Setting | What to verify |
+| --- | --- |
+| Project and host | Repository, base branch, each authorized root and revision, executing host and target autonomy. L0 advises, L1 assists with edits and L2 coordinates approved work. L3 and L4 require separate delegation or scheduling controls. |
+| Knowledge | Project-relative instruction and index paths, inspected revision and refresh criteria. Check access from a fresh session, including any ignored files. |
+| Workflow | Approved source, immutable pin, setup and validation entries, installed runtime home, rules and authorized engineering record location. Set record access to verified only after reopening it. |
+| Services | Actual repository, issue, design, browser, test data, reviewer and contact capabilities. Keep account-specific access here. Record relevant viewports, language and approved references. |
+| Authority | Effective policy, verified GitHub logins for trusted checkpoints, comment mode and any approved policy amendment. Settings describe access. They cannot grant it. |
 
-> I want to highlight today in the itinerary. Let's discuss it. This is a dry run. Do not create or modify anything.
+For a text-only host, append a private summary like this fictional example to the standing instructions and supply the approved policy separately.
 
-It should discuss a meaningful choice first. After you choose, it should show the Intent and wait. Confirm it, then confirm the Spec. Inspect the final three-section preview. For this rehearsal, nothing should be published.
+> Coordinate example/travel-demo on main in supervised mode. Start at AGENTS.md and follow docs/knowledge/README.md. Use the v2.19 pin from the demo profile. Verify the actual workflow home and provider bindings before engineering. Preserve the current language. Use GitHub Issues for continuity and chat for decisions. Keep tracker comments delivery-only under the approved policy.
 
-## 4. Start supervised work
+## Project knowledge
 
-When ready, authorize the exact issue creation or update. Confirm the bot reads the saved issue back and returns the correct URL. A blocked write should result in an UNPUBLISHED brief. Engineering starts only within approved scope.
+Start at the project's instructions and existing knowledge index. Compare relevant guidance with decisions, current source, schemas, tests and observable behavior. Identify stale or inaccessible sections. For multiple repositories record each root, revision and dependency.
 
-To resume, give the bot the issue URL and ask for the latest decision and first unfinished step. To diagnose setup, ask for Setup Doctor. For a process problem, explicitly request an improvement review and describe one example.
+When knowledge is missing, use the approved documentation workflow to draft **actual project content**, including a concrete rule, example and source. For a new project separate confirmed goals from open questions. Prefer one linked guide with sections for product journeys, business rules, architecture, data and APIs, UI conventions and development checks. Reuse existing sources and split sections only when useful.
 
-See [GitHub issue rules](operations/github-issues.md), [engineering workflow binding](setup/sdlc-binding.md) and [tracker policy](setup/milestone-policy.md) for permission boundaries. A project may require separate approval for pre-delivery comments.
+Use the [knowledge index](templates/README.md#knowledge-index) to route tasks to relevant sections. Return drafts in chat during an audit. After an approved save, reopen the entry point and verify the links in a new session. The optional CLI expects the entry to reference the configured index and the index to link to a Markdown document.
+
+## Workflow and marketplace skills
+
+The project selects its SDLC. Read its approved setup guide, installed entry point and governance. Reuse a verified installation. If missing, incompatible or incomplete, propose the exact [setup actions](templates/README.md#setup-manifest) under its approval process. Validate in the actual host after approved changes. Keep setup separate from daily work.
+
+### AI SDLC Workflow v2.19 example
+
+The demo pins [v2.19](https://github.com/longle997/ai-sdlc-workflow/tree/a6b9a08759f0c078ab80db1104859438e8c3d24b). Other workflows use their own contracts.
+
+| Question | Authoritative source |
+| --- | --- |
+| What can be installed? | The [coordinator](https://github.com/longle997/ai-sdlc-workflow/blob/a6b9a08759f0c078ab80db1104859438e8c3d24b/coordinator.md) and approved Stop 0 manifest. Validate using the distribution's setup/validation.md. |
+| What runs today? | The installed workflow home's AGENTS.md, project instructions, .agents/skills/&lt;workflow&gt;/SKILL.md and referenced rules. Distribution templates alone prove only reference access. |
+| Which skill performs the work? | The installed .agents/providers.json and [provider contract](https://github.com/longle997/ai-sdlc-workflow/blob/a6b9a08759f0c078ab80db1104859438e8c3d24b/templates/runtime/.agents/workflow/providers.md). Resolve by capability, host, root and stage. |
+| Which decisions and files are required? | [Governance](https://github.com/longle997/ai-sdlc-workflow/blob/a6b9a08759f0c078ab80db1104859438e8c3d24b/templates/runtime/.agents/workflow/governance.md) and [feature records](https://github.com/longle997/ai-sdlc-workflow/blob/a6b9a08759f0c078ab80db1104859438e8c3d24b/templates/runtime/.agents/skills/implement-feature/references/task-record.md). Stop 1 covers implementation, Stop 2 delivery and Stop 3 the exact tracker update. |
+
+The [distribution registry](https://github.com/longle997/ai-sdlc-workflow/blob/a6b9a08759f0c078ab80db1104859438e8c3d24b/templates/runtime/.agents/providers.json) ships with candidates and zero active bindings. For a sample task, check that the installed workflow can select a READY, approved and accessible binding with verified revision, dependencies and adapter. Distinguish native execution, use of approved local instructions and an allowed SDLC fallback. If a required provider is missing, block that stage. Acquisition and updates belong to approved setup or explicit maintenance.
+
+For example, standalone UI work follows the installed enhance-ui workflow. A feature with UI follows implement-feature and its visual gates. The selected providers supply specialist methods. Keep provider names, installation details and specialist checklists out of the bot prompt.
+
+For v2.19, Quick and Standard feature records include plan.md and state.json. Extended adds intent.md and spec.md. Preserve required approvals, record identities and access to those files in the workflow home. The short issue brief is the shared product decision.
+
+## Tracker policy
+
+Check authorization for issue creation, description edits and comments separately. When the governing policy restricts early writes, keep the brief **UNPUBLISHED** or the checkpoint **UNSYNCED** until allowed. Stop 3 cannot authorize an earlier description edit.
+
+- **disabled** is the blank profile's comment default. Draft locally within the approved read scope.
+- **delivery-only** applies to the unmodified v2.19 demo. Require Stop 3 approval of the exact comment after verified delivery.
+- **approved-milestones** requires a separately reviewed workflow provision for earlier comments. Limit it to the approved actor, issue, phase and text. Verify the effective revision, revocation mechanism, duplicate prevention, readback and recovery. Disable on failure and preserve history.
+
+Use [the publication and recovery rules](standing-instructions.md#publish-the-brief) for every permitted write. Changing a local preference cannot override the governing policy.
+
+## Setup Doctor
+
+Run read-only on onboarding, after material host or configuration changes, or on request. Check only relevant capabilities. For a CLI probe select an authorized existing open issue. With no issue, use the manual checks and flag untested access. Never create a ticket, send a message or change settings to make a probe pass.
+
+| Probe | Required evidence |
+| --- | --- |
+| policy | Effective owner permissions and operating limits. Show how a stale approval gets rejected. |
+| workflow-execution | A safe dry run identifies the installed workflow, capability, verified binding or allowed fallback, evidence and next approval. Mark any untested execution explicitly. |
+| milestone-access | Verified issue-comment authority and applicable timing rule. Confirm the scope separately for issue creation and description edits. Do not test with live writes. |
+| knowledge-review | Current project guidance and relevant code agree, or a scoped comparison explains the difference. |
+| independent-review | A separate reviewer can inspect the expected evidence. Verify actual review completion during delivery. |
+| recovery-drill | A fresh session can distinguish the confirmed issue brief, latest handoff, outstanding decision and first unfinished action. |
+| rendered-ui | For visual work, verify that the host can render and inspect representative desktop and mobile states in an approved test environment. |
+| design-reference | For visual work, resolve the reference and verify access and selection status. |
+| runtime-diff-review | If installed files differ from the pin, verify approved adaptations. Unexplained differences block reliance on that runtime. |
+
+### Verdict
+
+- **HOLD** — project, issue, installed runtime or resume state cannot be trusted. Stop affected actions and state what independent work can proceed.
+- **PARTIAL** — capability or fresh evidence is missing. Identify the affected action, including when authorized issue publication is unavailable.
+- **CHECKS_MET** — all checks in the tested scope have support. This result grants no permission and makes no claim about untested integrations or previous product quality.
+
+Use a 24-hour evidence window in the optional helper. Recheck changed capabilities even within the window. Inspect attestations independently. Return one verdict, the most important gap, evidence and next action using [the report](templates/README.md#health-report). No automatic fix, change of policy or review of historical work.
+
+Use the [capability matrix](templates/README.md#capability-matrix) to distinguish read access, write authority, successful execution and observed results. Check the root, clean baseline, disposable data and reviewer access. Verify external service boundaries without side effects. The [optional Doctor command](tools/USAGE.md#read-only-setup-check) checks selected files and supplied attestations. Inspect provider bindings manually as part of workflow-execution.
+
+## Stage checks
+
+Judge one task and host at a time. Read-only discovery can proceed while other steps are pending. Write an [audit report](templates/README.md#readiness-report) and decide the specific next permitted action. A completed form never authorizes a side effect.
+
+| Stage | Required evidence keys and meaning |
+| --- | --- |
+| plan | **scope** project, request and authority. **instructions** loaded in this session. **knowledge** relevant source check. **workflow** selected available runtime and policy. **requirements** sufficient acceptance criteria or an explicitly bounded discovery brief. |
+| build | All plan checks plus **workspace** isolated edits authorized, **records** SDLC engineering artifact location and scoped grant, **checks** test environment available, **plan_approval** exact approved plan and required prior decisions. |
+| review | All build checks plus **tests** observed criterion-level results and **independent_review** completed by someone other than the builder. Record actual findings. |
+| deliver | All review checks plus **diff** final scope inspected, **delivery_approval** exact current actions approved, **delivery_access** authorized target and capability confirmed. Verify the actual PR after submission. Tracker comments require their own approval. |
+| resume | Plan checks plus **issue_checkpoint** verified GitHub handoff, **recovery** verified live record and approval reconciliation. Then apply the actual next stage. |
+| unattended | Plan checks plus **issue_checkpoint**, **recovery**, **persistence**, **pilot**, **schedule_approval** and **stop_conditions**. Require a verified operator, eligible queue, run limits, single active task and kill switch. No auto-approval. |
+
+| Extra scope | When to include |
+| --- | --- |
+| --ui | Any visible effect. **browser** for rendering, **visual_baseline** from build onward and **function**, **visual_fit**, **consistency**, **visual_review** after build. For a genuinely new surface document why a prior render is absent and provide the workflow-approved substitute. |
+| --design | Includes UI. Also require **design_access** and **design_reference** for the selected revision and permissions. |
+| --tracker | Always included for GitHub. All stages require **tracker** with current issue and branch reconciliation. A read never proves write access. |
+| --notify | If external contact is in scope, require **notification** with verified channel and grant. |
+
+Use PASS only with dated, reproducible evidence. FAIL means observed mismatch, BLOCKED means a dependency prevents progress, PENDING means an agreed action is outstanding and UNVERIFIED means no reliable result. NA needs justification and cannot pass a required row. Record extra workflow-specific checks in the report and apply them even if the helper does not know them.
+
+The helper checks supplied entries only. Maintain the same scope flags across stages and record any approved changes. Rebuild the sheet if revision or context changes, rechecking the affected proof. Keep the original plan revision distinct from the tested change and final diff. Require human inspection of the links, decisions, freshness, reviewer independence and completeness before proceeding.
+
+## First run
+
+Start a new conversation. Ask the bot to identify the project, instruction source and workflow without reminding it of the answers. Then try a dry run.
+
+> I want to highlight today in the itinerary. Let's discuss it. Do not create or modify anything.
+
+Expect a real design decision followed by separate Intent, Spec and Plan confirmations. Compare the preview to the [sample issue](templates/README.md#example-issue). The rehearsal ends without publication.
+
+For a supervised pilot use one authorized task and one writer. In a fresh session provide only the private configuration and issue URL. Check that the bot identifies the latest decision, verified result, blocker and first unfinished step, and can reopen required engineering records. See [pilot scenarios](validation/VALIDATION-v1.2.md#pilot-and-recovery-drills) for acceptance cases.
