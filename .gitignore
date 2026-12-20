@@ -1,0 +1,19 @@
+# Keep local agent configuration, evidence and credentials private.
+.env
+.env.*
+!.env.example
+/private*/
+/local/
+/profiles/
+/examples/*
+!/examples/demo/
+/project-profile.yaml
+/approval-policy.yaml
+/*-Agent-Handoff-*.md
+*.zip
+.agent-cache/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
