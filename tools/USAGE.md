@@ -33,7 +33,7 @@ For fresh setup, adapt this example in an authorized private location. A current
 }
 ```
 
-For reconfiguration supply only the `integrations` object with just the routes being replaced. For example, use `{"integrations":{"browser":{"requirement":"disabled"}}}` to disable browser use. Replacing a route clears its previous target. Include the new target where applicable. Leave unchanged routes out. Keep older profiles as they are. Once present, `integrations` takes precedence over legacy `services`. Changing source or task identity resets GitHub posting to disabled. No history is transferred.
+For reconfiguration supply only the changed routes in `integrations` or the [task status mapping](#update-task-status), or both. For example, use `{"integrations":{"browser":{"requirement":"disabled"}}}` to disable browser use. Replacing a route clears its previous target. Include the new target where applicable. Leave unchanged routes out. Keep older profiles as they are. Once present, `integrations` takes precedence over legacy `services`. Changing source or task identity resets GitHub posting to disabled. No history is transferred.
 
 ```bash
 SETTINGS=/private/choices.json
@@ -214,6 +214,35 @@ For an explicitly requested comparison, supply `--outcomes` with a [private samp
 
 After an authorized correction, optionally add `--replay PASS PASS --evidence "Review record 7"`. Supply the previously failing case then the previously passing control. Use PASS, FAIL or UNVERIFIED. A failing control means regression. Otherwise unknowns are inconclusive. The helper summarizes supplied results without running tests or changing policy.
 
+## Update task status
+
+Configure this once per project and host using [reviewed setup](#review-setup). For an existing GitHub profile, the following settings are enough to propose the change. Replace the actor with the verified GitHub login. This example assumes the repository uses an existing `in progress` label and the approved finish action includes closing the issue as completed.
+
+```json
+{"task_status":{"mode":"github-labels","actor":"BOT_LOGIN","active":"in progress","done":"","close":true}}
+```
+
+- To keep issues open and use labels alone, choose an existing completion label such as `"done":"done"` and set `"close":false`. An optional done label can also accompany closure. Only the selected labels are changed. Confirm that any existing `issue.active_label` matches.
+- For repositories with [GitHub issue statuses](https://docs.github.com/en/rest/issues/issues#update-an-issue), use `{"task_status":{"mode":"github-status","actor":"BOT_LOGIN"}}`. Setting Done closes the issue. The helper requires the native status to be available and verifies the result. It never switches to labels on failure.
+- For a separate project field, use a scoped mapping such as `{"task_status":{"mode":"host","field":"Team board 2 / Status","active":"Doing","done":"Done"}}`. The authorized host resolves the exact project, item, field and option IDs, updates the field and re-reads it. Use this route for GitHub Projects and other trackers. The GitHub CLI helper does not edit board fields.
+- To remove a mapping, propose `{"task_status":null}`. Changing task providers or targets clears the old mapping unless a replacement is explicitly supplied.
+
+**Agent procedure.** Run the transition at the [start and finish boundaries](../standing-instructions.md#task-status-updates). The helper uses the authenticated GitHub CLI. The first call previews the exact actions. Reuse a valid existing status grant where allowed and supply its reference. Ask for a decision only if the current grant is insufficient. The review ID binds the issue, activity, profile, actor, event, revision and evidence. It grants no authority.
+
+```bash
+python3 -B tools/issue_ops.py transition "$PROFILE" --issue 7 --rev "$REV" --event start
+# Only for a pending preview covered by the effective start approval
+python3 -B tools/issue_ops.py transition "$PROFILE" --issue 7 --rev "$REV" --event start --approved-id "$START_ID" --approval-ref "$START_GRANT"
+
+# After verifying the actual delivered revision and acceptance evidence
+python3 -B tools/issue_ops.py transition "$PROFILE" --issue 7 --rev "$DELIVERED_REV" --event finish --evidence "$RECEIPT"
+python3 -B tools/issue_ops.py transition "$PROFILE" --issue 7 --rev "$DELIVERED_REV" --event finish --evidence "$RECEIPT" --approved-id "$FINISH_ID" --approval-ref "$FINISH_GRANT"
+```
+
+Use full commit SHAs. Inspect the receipt independently. The CLI binds its reference but cannot evaluate acceptance. ALREADY_SYNCED requires no write. PREVIEW is unsent. VERIFIED requires a fresh read after each change. A failed step can leave partial changes. Inspect the live task and preview only the remaining actions. Never retry blindly. Use one writer. For a merge that already closed an issue as completed, verify the delivery and reconcile only the remaining labels. A changed issue timestamp can invalidate older checkpoints. Reconcile that activity on resume.
+
+Use `operate.py audit` and `check` with `--stage finish` for the final evidence sheet. Keep Status, Resume diagnostics and Doctor read-only. The agent performs transitions separately.
+
 ## Recover from a GitHub issue
 
 Use the profile and revision from the [read-only setup example](#read-only-setup-check). Both commands are read-only.
@@ -243,7 +272,7 @@ For agent connectors that lack gh, read every page through the connector. A read
 
 The blank profile disables posts. The demo allows delivery only and has no trusted authors. Follow the [tracker policy](../BOT-SETUP.md#tracker-policy). Replace `draft` with `post` and add `--approved-id` with the live review ID and `--approval-ref` with the verified decision reference. IDs cannot authenticate consent.
 
-Only `post` writes remotely, appending one comment. Delivery requires a same-repository PR matching the head and Stop 3 approval. Verify the permalink. Inspect GitHub before retrying. Duplicate detection covers identical structured content only.
+`post` appends one comment. The separate `transition` command can change tracker status under its own grant. Delivery requires a same-repository PR matching the head and Stop 3 approval. Verify the permalink. Inspect GitHub before retrying. Duplicate detection covers identical structured content only.
 
 ## Optional local integrity comparison
 

@@ -100,3 +100,40 @@ def task_id(profile, value, allow_new=False):
             r"[1-9][0-9]*" if name == NATIVE else SLUG, key)):
         raise ValueError("Use the scoped task key or #new for a new brief")
     return key
+
+
+def status_mapping(profile):
+    """An explicit mapping selects the mechanism. It grants no tracker permissions."""
+    if "task_status" not in profile:
+        return None
+    spec = profile["task_status"]
+    if not isinstance(spec, dict):
+        raise ValueError("Expected a task_status mapping")
+    mode = spec.get("mode")
+    fields = {
+        "github-labels": {"mode", "actor", "active", "done", "close"},
+        "github-status": {"mode", "actor"},
+        "host": {"mode", "field", "active", "done"},
+    }
+    if mode not in fields or set(spec) != fields[mode]:
+        raise ValueError("Check task_status mode and its exact fields")
+    provider = tracker(profile)["provider"]
+    if not provider or provider in (LOCAL, CHAT) or (mode != "host" and provider != NATIVE):
+        raise ValueError("Status mapping does not match the selected tracker")
+    for key in fields[mode] - {"close"}:
+        value = spec[key]
+        if key == "done" and mode == "github-labels" and value == "" and spec["close"] is True:
+            continue
+        if not isinstance(value, str) or not value or not value.isprintable() or value.strip() != value:
+            raise ValueError("Invalid task_status." + key)
+    if mode == "github-labels":
+        if type(spec["close"]) is not bool:
+            raise ValueError("Choose whether verified completion closes the issue")
+        if any(spec[key] in (".", "..") for key in ("active", "done")):
+            raise ValueError("Invalid status label")
+        hint = profile["issue"].get("active_label")
+        if hint and hint.casefold() != spec["active"].casefold():
+            raise ValueError("Reconcile the active task selector with the active status label")
+    if "active" in spec and spec["active"].casefold() == spec["done"].casefold():
+        raise ValueError("Use distinct active and completed states")
+    return spec

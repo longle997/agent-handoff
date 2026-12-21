@@ -1,4 +1,4 @@
-# Agent Handoff · v1.6
+# Agent Handoff · v1.7
 
 Use the [setup prompt](BOT-SETUP.md#connect-a-bot) to discover your tools, review the proposed settings and check readiness. Each project and agent host gets one private profile. Existing GitHub profiles continue to work without conversion.
 
@@ -10,6 +10,8 @@ Use the [setup prompt](BOT-SETUP.md#connect-a-bot) to discover your tools, revie
 | Discussion | Available project context | Current conversation only. No automatic recovery in another session. |
 
 Choose source control, tasks, design, rendering, files and communications independently. The kit ships no service credentials or third-party clients. [Reconfigure](BOT-SETUP.md#private-configuration) only the tools you want to change. [Setup Doctor](BOT-SETUP.md#setup-doctor) can check a backend task while a missing browser still blocks visual verification.
+
+**Keep task status current.** [Configure the tracker once](BOT-SETUP.md#tracker-policy). The agent verifies **In progress** when work starts or resumes and **Done** after delivery. It checks for stale active labels even when a merge closed the issue. Existing profiles need a confirmed mapping and permission for automatic updates. Refresh any copied standing instructions.
 
 **Start without a registry.** Agent Handoff has built-in brainstorming and developer-requested improvement reviews. To add specialist guidance for either activity, [connect the existing marketplace registry](BOT-SETUP.md#optional-marketplace-assistance). The two choices are independent. Setup never downloads or activates a skill automatically.
 
@@ -37,14 +39,16 @@ flowchart TD
     B -->|Resume or Status| D
     D --> E["Reconcile decisions, code and SDLC records"]
     E -->|Status| S["Report and stop"]
-    E -->|Authorized work| F["Engineering workflow selects approved skills"]
+    E -->|Authorized work| A1["Verify active status"]
+    A1 --> F["Engineering workflow selects approved skills"]
     K["Project knowledge"] --> F
     F --> G{"Visible change?"}
     G -->|Yes| H["Verify function, visual fit and consistency"]
     G -->|No| I["Tests and independent review"]
     H --> I
     I -->|In-scope failure| F
-    I -->|Verified| J["Report and deliver within approval"]
+    I -->|Verified| J["Deliver within approval"]
+    J --> K1["Verify final task status and report"]
 ```
 
 **Example** — The build passes, but the toolbar still wraps on mobile. [Status](standing-instructions.md#status) reports that gap. [Resume](standing-instructions.md#pause-and-resume) continues the mobile check and any authorized repair. [Verify UI](standing-instructions.md#verify-ui) requires fresh evidence before delivery. A [process review](standing-instructions.md#improvement-on-request) runs only if the developer asks why this keeps happening.
@@ -66,6 +70,6 @@ flowchart TD
 
 ## 11. Validation and readiness
 
-Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.6.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
+Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.7.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
 
 This kit runs no background service. Keep real profiles, credentials and approval evidence outside this repository.

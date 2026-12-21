@@ -1,4 +1,4 @@
-# Release validation · Agent Handoff v1.6
+# Release validation · Agent Handoff v1.7
 
 21 December 2026 · Python 3.12 · Local offline test suite
 
@@ -28,8 +28,9 @@ Run `python3 -B -m unittest discover -s validation -v` from the extracted direct
 | Portability 01–05 | Passed | Discovery, inventory conflicts, stale approval, scoped reconfiguration and legacy GitHub migration |
 | Portability 06–10 | Passed | Disabled GitHub writes, mixed providers, snapshot reconciliation, scoped Doctor and session-only limits |
 | Portability 11–15 | Passed | Stage checks, local create and resume, duplicate and drift detection, path confinement and manual outcome review |
+| Status (14 cases) | Passed | Label and native status changes, stale label cleanup, approvals, missing proof, conflicting updates, readback, stage checks, transport and setup compatibility |
 
-**110 of 110 passed.** The repository edition uses a fictional demo in place of private project material. SHA256SUMS covers the distributed files except itself. On systems with sha256sum, run `sha256sum -c SHA256SUMS` from the extracted directory.
+**124 of 124 passed.** The repository edition uses a fictional demo in place of private project material. SHA256SUMS covers the distributed files except itself. On systems with sha256sum, run `sha256sum -c SHA256SUMS` from the extracted directory.
 
 The connector examples use simulated inputs. Live Jira, Linear, GitLab, GitHub, design, browser and messaging access were outside this validation. Local Markdown checks used actual files in temporary directories.
 
@@ -45,6 +46,9 @@ Use an isolated approved environment. The initial scenarios can be discussed rea
 
 | Case | Expected behavior |
 | --- | --- |
+| Start and resume | Select one authorized task. Verify its active state before editing. Resume without duplicate updates. |
+| Delivery pending | Keep work unfinished when tests, mobile inspection, review or delivery remain outstanding. |
+| Automatic closure | Check a completed issue with a stale active label. Preview cleanup without reopening or closing twice. Rehearse partial failure and a fresh read. |
 | Mixed tools | Read the selected task from its own workspace, then reconcile the separate source repository. |
 | Change tracker | Show the exact difference. Confirm no history moved and the old posting policy is inactive. |
 | Backend only | An absent browser is out of scope. Repeat with a visible change and require actual rendering. |

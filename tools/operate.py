@@ -20,6 +20,7 @@ GROUPS = {
     "build": ["workspace", "records", "checks", "plan_approval"],
     "review": ["tests", "independent_review"],
     "deliver": ["diff", "delivery_approval", "delivery_access"],
+    "finish": ["delivery_receipt"],
     "resume": ["recovery"],
     "unattended": ["recovery", "persistence", "pilot", "schedule_approval", "stop_conditions"]
 }
@@ -77,6 +78,7 @@ def validate(p, policy):
     require(p["bot"] == read(ROOT / "templates" / PROFILE)["bot"] and p["bot"]["improvement"]=="user-request-only",
             "Use the session-only bot profile with improvement on explicit request")
     links.validate(p)
+    links.status_mapping(p)
     if links.tracker(p)["provider"] == links.NATIVE:
         require(all(text(a) for a in p["issue"]["trusted_authors"]), "Invalid author")
     f=p["workflow"]["engineering_files"]
@@ -110,7 +112,7 @@ def suggests_ui(name):
 
 
 def required(stage, ui, design, tracker, notify):
-    order = ["plan", "build", "review", "deliver"]
+    order = ["plan", "build", "review", "deliver", "finish"]
     stages = order[:order.index(stage)+1] if stage in order else ["plan", stage]
     keys = [k for g in stages for k in GROUPS[g]]
     if ui or design:
@@ -146,6 +148,11 @@ def check(args):
     if "integrations" in p:
         keys.extend(k for k in ("source_control", "browser", "design", "files", "communication")
                     if routes[k]["requirement"] == "required" and k not in keys)
+    if mode not in (links.CHAT, links.LOCAL):
+        if args.stage in ("build", "review", "deliver", "finish"):
+            keys.append("status_started")
+        if args.stage == "finish":
+            keys.append("status_completed")
     if args.files and "files" not in keys:
         keys.append("files")
     if args.stage in ("resume","unattended"):
@@ -188,7 +195,7 @@ def check(args):
         gaps.append("conversation only, no durable recovery")
     if "browser" in keys and (not p["ui"]["viewports"] or not all(text(v) for v in p["ui"]["viewports"])):
         gaps.append("ui.viewports")
-    if args.stage in {"build","review","deliver"} and p["autonomy_target"] == "L0":
+    if args.stage in {"build","review","deliver","finish"} and p["autonomy_target"] == "L0":
         gaps.append("advisory mode")
     if args.stage == "unattended":
         if not read(args.folder / POLICY)["scheduled_runs"] or p["autonomy_target"] not in {"L3","L4"}:
