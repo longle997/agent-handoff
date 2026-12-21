@@ -73,6 +73,8 @@ def propose(a):
     p = copy.deepcopy(original)
     settings = read(a.settings) if a.settings else {}
     choices = settings.pop("integrations", {})
+    status_explicit = "task_status" in settings
+    status = settings.pop("task_status", None)
     inventory = read(a.inventory) if a.inventory else {}
     require(isinstance(choices, dict) and set(choices) | set(inventory) <= set(links.SCOPES),
             "Unknown capability")
@@ -122,6 +124,12 @@ def propose(a):
     if choices:
         p["integrations"] = items
     task = items[links.TASK]
+    if not status_explicit and task == links.tracker(original):
+        status = original.get("task_status")
+    if status is None:
+        p.pop("task_status", None)
+    else:
+        p["task_status"] = status
     if task != links.tracker(original) or items["source_control"] != links.routes(original)["source_control"]:
         if task["provider"] == links.NATIVE:
             p["issue"] = dict(source="github", write_mode="disabled", trusted_authors=[], milestone_policy="")
@@ -147,16 +155,20 @@ def propose(a):
     else:
         changes = {k: {"from": links.routes(original)[k], "to": v} for k, v in items.items()
                    if v != links.routes(original)[k]}
+        if p.get("task_status") != original.get("task_status"):
+            changes["task_status"] = {"from": original.get("task_status"), "to": p.get("task_status")}
         if p.get("issue") != original.get("issue"):
             changes["issue"] = p["issue"]
         if not changes:
             p = original
-        elif "integrations" not in original:
+        elif "integrations" not in original and choices:
             changes["integrations"] = items
     report = dict(mode="fresh" if fresh else "reconfigure", discovery=facts, candidates=inventory,
                   private_directory=str(folder), changes=changes, pending=pending,
                   files=list(changes) if fresh else [PROFILE] if changes else [],
                   limits="Private configuration only. No grants, task migration or service writes.")
+    if task["provider"] and task["provider"] not in (links.CHAT, links.LOCAL) and not status:
+        report["status_gap"] = "Confirm how to mark active and done, including any issue closure. No automatic writes."
     report["review_id"] = identity([report, base, p])
     return report, p, policy, base
 
@@ -227,6 +239,8 @@ def doctor(a):
         path = Path(task["target"])
         if path.resolve() != path or not path.is_dir():
             checks[links.TASK] = "BLOCKED"
+    if task["provider"] not in (links.CHAT, links.LOCAL):
+        checks["task-status"] = "PENDING"
     if a.resume:
         checks["recovery-drill"] = "BLOCKED" if task["provider"] == links.CHAT else "PENDING"
     if not all(text(p[k]) for k in ("project", "host", "repository", "branch")) or not text(a.rev):
@@ -257,6 +271,7 @@ def doctor(a):
     gaps = [k for k, state in checks.items() if state in ("BLOCKED", "UNVERIFIED")]
     verdict = "HOLD" if "BLOCKED" in checks.values() else "PARTIAL" if gaps else "CHECKS_MET"
     return dict(verdict=verdict, context=ctx, checks=checks, routes=items, gaps=gaps,
+                task_status=links.status_mapping(p) or "No automated status mapping",
                 next="Inspect " + gaps[0] if gaps else "Review the evidence and authority for the next action",
                 limits="Read-only. Attestations are self-reported. No write permission or live access inferred.")
 

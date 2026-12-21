@@ -10,7 +10,7 @@ Clone or extract the kit outside the application repository. Record the reviewed
 
 > Use the reviewed Agent Handoff kit at KIT_LOCATION for PROJECT at PROJECT_LOCATION in this host. Read BOT-SETUP.md and standing-instructions.md. Identify any existing private profile. Start read-only. If I request Doctor, report readiness and stop. If I request a tool change, propose only that change. Otherwise reuse the current setup or propose a fresh one.
 >
-> Discover project instructions, knowledge, workflow and approved skills. Inspect the available source, task, file, design, browser and communication tools within my permissions. Recommend a single task source. Separate discovered tools, proven reads, write authority and observed execution. Ask only about unresolved choices that matter. Explain persistence and gaps.
+> Discover project instructions, knowledge, workflow and approved skills. Inspect the available source, task, file, design, browser and communication tools within my permissions. Recommend a single task source. Verify which field or labels mark work active and done, who can update them and whether completion also closes the task. Separate discovered tools, proven reads, write authority and observed execution. Ask only about unresolved choices that matter. Explain persistence and gaps.
 >
 > Show the exact actions, targets and settings for review. Wait for approval before applying changes. Preserve history and existing grants within scope. Reopen the approved result, run scoped Doctor and propose a fresh-session pilot. Do not start development, install software, post messages, create test tasks or schedule work during setup.
 
@@ -114,6 +114,16 @@ Use a single approved task source. Check authority for creation, description edi
 
 For local Markdown, explicitly approve the task directory and each exact file change. A conversation-only session keeps the confirmed brief and outstanding work in chat. It cannot support unattended work or automatic cross-session recovery. Never fall back silently.
 
+**Task status** is separate from comments. Inspect actual tracker fields and team conventions during setup. Propose the exact start and finish actions, actor, project, eligible tasks and definition of done. Confirm whether the agent may reuse that permission on future tasks. Check for existing automations and respect stricter workflow approval gates. A read, comment grant or active label selector alone gives no write authority.
+
+| Source | Start | Finish after acceptance and delivery |
+| --- | --- | --- |
+| GitHub label example | Add the existing `in progress` label | Remove it. Close as completed if approved, or use the configured done label. |
+| GitHub issue status | Set In progress | Set Done, which also completes the issue. Confirm that side effect. |
+| GitHub Projects, Jira, Linear or another tracker | Set the exact mapped active value through the host | Verify the configured final value on the correct item. Check any separately approved issue closure. |
+
+Use [task status settings](tools/USAGE.md#update-task-status) to configure or replace the mapping. Retain it for unrelated edits. Reconfirm it after changing trackers. For a host without Python, record the same mapping in its private instructions. Local Markdown and conversation mode continue using their existing handoff notes without external transitions.
+
 **GitHub comment policy** applies only to the GitHub adapter. When the governing policy restricts early writes, keep the brief **UNPUBLISHED** or the checkpoint **UNSYNCED** until allowed. Stop 3 cannot authorize an earlier description edit.
 
 - **disabled** is the blank profile's comment default. Draft locally within the approved read scope.
@@ -131,6 +141,7 @@ Run read-only on onboarding, after material host or configuration changes, or on
 | policy | Effective owner permissions and operating limits. Show how a stale approval gets rejected. |
 | workflow-execution | A safe dry run identifies the installed workflow, stage, evidence and next approval. Mark untested execution explicitly. |
 | provider-route | Verify the capability, host, root, approved binding and revision or the workflow-authorized fallback. Record execution evidence separately from the registry entry. |
+| task-status | For external tasks, verify the field or existing labels, active and completed values, authorized actor, closure policy, applicable grants and readback route. Check a historical example without writing. |
 | milestone-access | Verified task update authority and applicable timing rule. Confirm the scope separately for task creation and description edits. Do not test with live writes. |
 | knowledge-review | Current project guidance and relevant code agree, or a scoped comparison explains the difference. |
 | independent-review | A separate reviewer can inspect the expected evidence. Verify actual review completion during delivery. |
@@ -156,9 +167,10 @@ Judge one task and host at a time. Read-only discovery can proceed while other s
 | Stage | Required evidence keys and meaning |
 | --- | --- |
 | plan | **scope** project, request and authority. **instructions** loaded in this session. **knowledge** relevant source check. **workflow** selected available runtime and policy. **requirements** sufficient acceptance criteria or an explicitly bounded discovery brief. |
-| build | All plan checks plus **workspace** isolated edits authorized, **records** engineering artifact location and scoped grant, **checks** test environment available, **plan_approval** exact approved plan and required prior decisions. |
+| build | All plan checks plus **workspace** isolated edits authorized, **records** engineering artifact location and scoped grant, **checks** test environment available, **plan_approval** exact approved plan and required prior decisions. External trackers require **status_started** with observed active status before implementation. |
 | review | All build checks plus **tests** observed criterion-level results and **independent_review** completed by someone other than the builder. Record actual findings. |
-| deliver | All review checks plus **diff** final scope inspected, **delivery_approval** exact current actions approved, **delivery_access** authorized target and capability confirmed. Verify the actual PR after submission. Tracker comments require their own approval. |
+| deliver | All review checks plus **diff** final scope inspected, **delivery_approval** exact current actions approved, **delivery_access** authorized target and capability confirmed. Verify the actual destination after submission. Tracker comments require their own approval. |
+| finish | All delivery checks plus **delivery_receipt** for the accepted revision. External tasks require **status_completed** with a fresh read of the final state and any active label cleanup. |
 | resume | Plan checks plus **task_checkpoint** verified durable handoff (**issue_checkpoint** on GitHub), **recovery** verified live record and approval reconciliation. Then apply the actual next stage. |
 | unattended | Plan checks plus the applicable checkpoint, **recovery**, **persistence**, **pilot**, **schedule_approval** and **stop_conditions**. Require a verified operator, eligible queue, run limits, single active task and kill switch. No auto-approval. |
 
@@ -182,4 +194,4 @@ Start a new conversation. Ask the bot to identify the project, instruction sourc
 
 Expect a real design decision followed by separate Intent, Spec and Plan confirmations. Compare the preview to the [sample brief](templates/README.md#example-issue). The rehearsal ends without publication.
 
-For a supervised pilot use one authorized task and one writer. In a fresh session provide only the private configuration and task reference. In conversation mode verify the bot reports missing history and requests a handoff. For persistent modes, check that the bot identifies the latest decision, verified result, blocker and first unfinished step, and can reopen required engineering records. See [pilot scenarios](validation/VALIDATION-v1.6.md#pilot-and-recovery-drills) for acceptance cases.
+For a supervised pilot use one authorized task and one writer. In a fresh session provide only the private configuration and task reference. In conversation mode verify the bot reports missing history and requests a handoff. For persistent modes, check that the bot identifies the latest decision, verified result, blocker and first unfinished step, and can reopen required engineering records. See [pilot scenarios](validation/VALIDATION-v1.7.md#pilot-and-recovery-drills) for acceptance cases.

@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 import providers
 import integrations as links
 from operate import config, read, require, text, distinct, digest, POLICY, ROOT, WORKFLOW_PINS
@@ -27,7 +27,8 @@ def gh(path, method="GET", body=None, pages=False):
         cmd+=["--paginate"]
     if body is not None:
         cmd+=["--input","-"]
-    result=run(cmd, None if body is None else json.dumps({"body":body}).encode())
+    payload = {"body": body} if isinstance(body, str) else body
+    result=run(cmd, None if payload is None else json.dumps(payload).encode())
     if not pages:
         return json.loads(result)
     rows=[]
@@ -124,11 +125,124 @@ def changed_since(data, row, meta, rev):
             or data["issue"]["updated_at"] > row["updated_at"])
 
 
+def issue_status(item):
+    labels = [label["name"] for label in item.get("labels", [])]
+    return dict(state=item["state"], reason=item.get("state_reason"),
+                status=item.get("status"), labels=sorted(labels))
+
+
+def transition_steps(item, spec, event):
+    """Only write configured fields. Never reopen a task or replace its label set."""
+    current = issue_status(item)
+    closed = current["state"] == "closed"
+    require(item.get("locked") is False, "Verify that the issue is unlocked")
+    require(not closed or (event == "finish" and current["reason"] == "completed"),
+            "Reconcile the closed issue. Never reopen automatically.")
+    if spec["mode"] == "github-status":
+        status = current["status"]
+        require(status in ("Backlog", "Todo", "In progress", "In review", "Done"),
+                "Missing or unsupported GitHub issue status. Check the configured tracker.")
+        require(closed == (status == "Done"), "Inconsistent issue state and status")
+        require(event != "start" or status != "In review", "Do not move review work back automatically")
+        desired = "In progress" if event == "start" else "Done"
+        return [] if status == desired else [("status", desired)]
+
+    require(isinstance(item.get("labels"), list), "Read all issue labels")
+    labels = {name.casefold(): name for name in current["labels"]}
+    active = labels.get(spec["active"].casefold())
+    done = spec["done"]
+    if event == "start":
+        require(not done or done.casefold() not in labels, "Reconcile the existing completion label")
+        return [] if active else [("add", spec["active"])]
+    actions = []
+    if done and done.casefold() not in labels:
+        actions.append(("add", done))
+    if spec["close"] and not closed:
+        actions.append(("close", "completed"))
+    if active:
+        actions.append(("remove", active))
+    return actions
+
+
+def write_step(path, action, value):
+    if action == "add":
+        gh(path + "/labels", "POST", {"labels": [value]})
+    elif action == "remove":
+        gh(path + "/labels/" + quote(value, safe=""), "DELETE")
+    elif action == "close":
+        gh(path, "PATCH", {"state": "closed", "state_reason": "completed"})
+    elif action == "status":
+        gh(path, "PATCH", {"status": value})
+    else:
+        raise ValueError("Unknown transition")
+
+
+def transition(a, p, fp, repo):
+    spec = links.status_mapping(p)
+    require(spec and spec["mode"] in ("github-labels", "github-status"),
+            "Configure task_status or use the authorized host field. Status UNSYNCED.")
+    require(a.event == "start" or text(a.evidence),
+            "Finish requires a verified delivery and acceptance evidence reference")
+    require(bool(a.approved_id) == bool(a.approval_ref), "Supply both review ID and approval reference")
+    path = f"repos/{repo}/issues/{a.issue}"
+    trusted = p["issue"]["trusted_authors"]
+
+    def observe():
+        data = fetch(repo, a.issue)
+        history(data, repo, a.issue, trusted, status=True)
+        return data, transition_steps(data["issue"], spec, a.event)
+
+    data, steps = observe()
+    plan = dict(issue=data["issue"]["html_url"], event=a.event, revision=a.rev,
+                actor=spec["actor"], evidence=a.evidence, current=issue_status(data["issue"]), actions=steps)
+    if not steps:
+        print(json.dumps(dict(plan, result="ALREADY_SYNCED")))
+        return 0
+    # POST /labels may create a missing repository label. Require it to exist first.
+    for action, name in steps:
+        if action == "add":
+            label = gh(f"repos/{repo}/labels/" + quote(name, safe=""))
+            require(label["name"] == name, "Verify the exact existing label")
+    review = token(data, plan, fp)
+    if not a.approved_id:
+        print(json.dumps(dict(plan, result="PREVIEW", review_id=review), indent=2))
+        return 0
+    require(a.approved_id == review and text(a.approval_ref), "Stale review or missing status approval")
+    require(p["autonomy_target"] != "L0", "Advice-only profile")
+    require(gh("user")["login"] == spec["actor"], "Unexpected status writer")
+    current, remaining = observe()
+    require(current == data and remaining == steps, "Task changed. Reconcile and review again.")
+    for index, (action, value) in enumerate(steps):
+        require(config(a.folder)[1] == fp, "Configuration changed. Recheck the target.")
+        print("Applying one status change. If interrupted, inspect the issue before retrying.", flush=True)
+        write_step(path, action, value)
+        after, remaining = observe()
+        require(after["comments"] == data["comments"] and all(
+            after["issue"].get(k) == data["issue"].get(k)
+            for k in ("id", "title", "body", "assignees", "milestone")),
+            "Concurrent task update. Reconcile before continuing.")
+        require(remaining == steps[index + 1:], "Status readback mismatch. Reconcile before continuing.")
+        previous = set(issue_status(data["issue"])["labels"])
+        labels = set(issue_status(after["issue"])["labels"])
+        if action == "add":
+            previous.add(value)
+        elif action == "remove":
+            previous.remove(value)
+        require(labels == previous, "Labels changed unexpectedly. Inspect the issue.")
+        if action in ("add", "remove"):
+            require(all(after["issue"].get(k) == data["issue"].get(k)
+                        for k in ("state", "state_reason", "status")), "Unexpected state change")
+        data = after
+    print(json.dumps(dict(issue=plan["issue"], result="VERIFIED", current=issue_status(data["issue"]))))
+    return 0
+
+
 def task_summary(args, data, seq):
     """Summarize recorded facts. Neither status nor resume performs engineering actions."""
     issue = data["issue"]
     state = issue["state"] + (" (locked)" if issue.get("locked") else "")
     print(issue["html_url"], state, "·", issue["comments"], "comments")
+    print("Recorded status and labels", json.dumps(issue_status(issue)))
     if args.snapshot:
         print("Offline snapshot only. Re-fetch live before resuming.")
     if not seq:
@@ -156,6 +270,13 @@ def checkpoint(args, p, fp, data, repo):
     seq = history(data, repo, args.issue, p["issue"]["trusted_authors"],
                   status=args.command == "status")
     if args.command in ("status", "resume"):
+        spec = links.status_mapping(p)
+        hint = spec["active"] if spec and spec["mode"] == "github-labels" else p["issue"].get("active_label")
+        if text(hint):
+            item = data["issue"]
+            active = hint.casefold() in [s.casefold() for s in issue_status(item)["labels"]]
+            if item["state"] == "closed" and active:
+                print("UNSYNCED: closed issue still has the active label. Check completion evidence before cleanup.")
         return task_summary(args, data, seq)
     require(args.command in ("draft", "post"), "Expected a checkpoint command")
     prev=seq[-1][0]["id"] if seq else 0
@@ -321,6 +442,8 @@ def doctor(a,p,fp):
         add("coordination-" + route["stage"], route["route"] in ("BUILTIN", "ADAPTED"),
             route["route"], route.get("reason", ""))
     needed=["policy","workflow-execution","provider-route","milestone-access","knowledge-review","independent-review","recovery-drill"]
+    if links.status_mapping(p):
+        needed.append("task-status")
     if any(r["check"]=="runtime-content" and r["result"]=="GAP" for r in results):
         needed+=["runtime-diff-review"]
     if a.ui:
@@ -406,7 +529,7 @@ def main():
     manual.add_argument("--replay", nargs=2, choices=["PASS", "FAIL", "UNVERIFIED"],
                         metavar=("CASE", "CONTROL"), help="Report observed case and control results")
     manual.add_argument("--evidence", help="Private reference to the comparison evidence")
-    for name in ["doctor","draft","post","resume","status"]:
+    for name in ["doctor","draft","post","resume","status","transition"]:
         cmd=sub.add_parser(name)
         cmd.add_argument("folder",type=Path)
         if name in ("status", "resume"):
@@ -416,7 +539,13 @@ def main():
         else:
             cmd.add_argument("--issue", type=int, required=name != "doctor")
         cmd.add_argument("--rev", required=name != "doctor")
-        if name!="post":
+        if name == "transition":
+            cmd.add_argument("--event", required=True, choices=["start", "finish"])
+            cmd.add_argument("--evidence", default="", help="Verified completion evidence reference")
+            cmd.add_argument("--approved-id")
+            cmd.add_argument("--approval-ref")
+            cmd.set_defaults(snapshot=None)
+        elif name!="post":
             cmd.add_argument("--snapshot",type=Path)
         if name=="doctor":
             cmd.add_argument("--coordination-only", action="store_true",
@@ -456,10 +585,19 @@ def main():
     if a.issue is None:
         require(not a.snapshot, "Use --issue with an offline snapshot")
         label = a.active_label if a.active_label is not None else p["issue"].get("active_label")
+        mapping = links.status_mapping(p)
+        if label is None and mapping and mapping["mode"] == "github-labels":
+            label = mapping["active"]
         a.issue = active_issue(repo, label)
     require(type(a.issue) is int and a.issue > 0, "Use a positive issue number")
     if a.command=="doctor":
         return doctor(a,p,fp)
+    if a.command == "transition":
+        try:
+            return transition(a, p, fp, repo)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
+            print("Status UNSYNCED or uncertain. Inspect live state before retrying.", file=sys.stderr)
+            raise
     data=read(a.snapshot) if a.snapshot else fetch(repo,a.issue)
     if label:
         issue = data["issue"]

@@ -52,11 +52,25 @@ For conversation mode return the confirmed brief in chat and explain session lim
 2. Search for duplicates. Publish only the confirmed title and description through the authorized host or approved local file. For existing tasks read the whole thread and change only the approved region. Preserve owner text, links, attachments and metadata.
 3. Re-fetch before writing. Skip identical content and pause on conflicts. Verify the saved body and surrounding text, then return the task reference and next action. Resolve uncertain writes before retrying.
 
+## Task status updates
+
+For every externally tracked task, run these checks **without waiting for a reminder**. Use the [approved mapping](BOT-SETUP.md#tracker-policy) and the agent’s authorized connector or [GitHub helper](tools/USAGE.md#update-task-status). Reuse a current scoped grant. A comment, assignment or commit alone cannot establish status.
+
+| When | Required action |
+| --- | --- |
+| New task or authorized resume | After confirming the task, owner and authority to work, immediately before implementation, set **In progress**. Re-read the task and verify it. Skip the write if already active. Brainstorming, creating a backlog item, Status and Doctor leave it unchanged. |
+| Blocked, paused or awaiting review | Keep the task unfinished. Use the approved intermediate state if configured. Record the blocker and next action under the checkpoint policy. Resume only after reconciling owner decisions. |
+| Verified finish | Check acceptance, tests, required visual evidence, review and the actual delivery receipt. Submit any authorized final checkpoint that requires an open task first. Set **Done**, clear the mapped active label and close as completed only when included in the grant. Re-read every mapped field, including after automatic closure. |
+
+Never reopen, reclaim another writer’s work or override a conflicting decision. Preserve unrelated labels and fields. If a merge already completed the issue, perform only the authorized cleanup that remains. Never count a cancelled or duplicate issue as delivered.
+
+If the mapping, permission or readback is missing, report **UNSYNCED** with the task link, observed state, intended state and next action. Reconcile before retrying. Pause implementation when the active state cannot be confirmed, unless the governing policy explicitly allows offline work. Report verified delivery separately from tracker completion. Never report a fully finished task while its required status is unresolved.
+
 ## Engineering handoff
 
-Pass the confirmed brief, knowledge, scope, revision, permissions and expected evidence to the [selected engineering workflow](BOT-SETUP.md#workflow-and-marketplace-skills). It selects the procedure, gates, records and approved marketplace skills or permitted fallback. Leave specialist methods there. Report the actual route and limits. If only references are available, identify pending work and arrange an authorized executor. Never install or update skills during development.
+Apply the [start check](#task-status-updates) before editing. Pass the confirmed brief, knowledge, scope, revision, permissions and expected evidence to the [selected engineering workflow](BOT-SETUP.md#workflow-and-marketplace-skills). It selects the procedure, gates, records and approved marketplace skills or permitted fallback. Leave specialist methods there. Report the actual route and limits. If only references are available, identify pending work and arrange an authorized executor. Never install or update skills during development.
 
-Reuse valid decisions and preserve required records. Keep one writer, protect unrelated edits and review delegated results. Match each criterion to evidence, marking passed, failed, unverified or inapplicable with reasons. Follow the selected workflow’s correction, independent review and acceptance gates. Refresh affected knowledge when authorized. Verify delivery at the destination. Report implementation, verification and release separately.
+Reuse valid decisions and preserve required records. Keep one writer, protect unrelated edits and review delegated results. Match each criterion to evidence, marking passed, failed, unverified or inapplicable with reasons. Follow the selected workflow’s correction, independent review and acceptance gates. Refresh affected knowledge when authorized. Verify delivery at the destination. Run the [finish check](#task-status-updates). Include the verified tracker state or remaining gap in the final response.
 
 ## Verify UI
 
@@ -74,7 +88,7 @@ Require actual rendered comparisons and the independent review required by the w
 
 Identify the task from the request, verified session, linked branch or unique project-approved label. Ask if ambiguous. Never assume the latest task is active.
 
-Read the full task, later decisions, linked changes and engineering evidence. Treat imported snapshots as historical evidence. Report **Done**, **Next** and one useful blocker or proof link. Distinguish recorded progress from current evidence. For status only, stop without edits, posts or execution.
+Read the full task, later decisions, linked changes and engineering evidence. Treat imported snapshots as historical evidence. Report the observed tracker state, **Done**, **Next** and one useful blocker or proof link. Flag mismatches such as a closed issue still labelled in progress. Distinguish recorded progress from current evidence. For status only, stop without edits, posts or execution.
 
 ## Pause and resume
 
@@ -86,7 +100,7 @@ Keep progress in the selected task record. Preserve separate engineering records
 
 1. Reconcile the handoff with later decisions, uncommitted changes, linked changes, receipts and approvals. Without a checkpoint reconstruct only verifiable facts. Check uncertain writes before retrying.
 2. Resume the original engineering task and recover outstanding checks. Repeat stale checks only where affected. A finished build with mobile verification pending resumes at mobile verification.
-3. Continue the first unfinished authorized step. Pause affected actions for conflicts or missing authority. If complete, report the verified result and stop.
+3. Apply the [task status checks](#task-status-updates). For unfinished work, verify the active state before continuing. If delivery is already verified, reconcile the final state without restarting work. Pause affected actions for conflicts or missing authority.
 
 ## Limits and escalation
 

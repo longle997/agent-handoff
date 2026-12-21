@@ -121,6 +121,7 @@ Project • host • task • branch and revision • timestamp • operator
 | Capability | Allowed scope | Actual probe | Observed result | Evidence link | Status | Blocks or next action |
 | --- | --- | --- | --- | --- | --- | --- |
 | Instructions and persistence | | | | | UNVERIFIED | |
+| Task status field, start and finish authority, closure and readback | | | | | UNVERIFIED | |
 | Backlog read | | | | | UNVERIFIED | |
 | Repository read | | | | | UNVERIFIED | |
 | Branch delivery | | | | | UNVERIFIED | |
@@ -166,6 +167,7 @@ Project • task • host • scope flags • observed revision • timestamp
 | Implementation | | | | |
 | Verification and review | | | | |
 | Delivery | | | | |
+| Final tracker status and active label cleanup | | | | |
 | Recovery | | | | |
 | Unattended work | | | | |
 
