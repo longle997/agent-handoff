@@ -1,4 +1,4 @@
-# Release validation · AI Agent Operating Kit v1.5
+# Release validation · Agent Handoff v1.6
 
 21 December 2026 · Python 3.12 · Local offline test suite
 
@@ -25,10 +25,15 @@ Run `python3 -B -m unittest discover -s validation -v` from the extracted direct
 | Provider 01–05 | Passed | Standalone operation, selective loading, host and stage permissions, registry drift and conflicting bindings |
 | Provider 06–10 | Passed | Dependency drift, path confinement, denied fallback, empty bindings and private issue preparation |
 | Provider 11–16 | Passed | Required routing, explicit investigation, replay isolation, offline Doctor, invalid scope and standalone profiles |
+| Portability 01–05 | Passed | Discovery, inventory conflicts, stale approval, scoped reconfiguration and legacy GitHub migration |
+| Portability 06–10 | Passed | Disabled GitHub writes, mixed providers, snapshot reconciliation, scoped Doctor and session-only limits |
+| Portability 11–15 | Passed | Stage checks, local create and resume, duplicate and drift detection, path confinement and manual outcome review |
 
-**95 of 95 passed.** The repository edition uses a fictional demo in place of private project material. SHA256SUMS covers the distributed files except itself. On systems with sha256sum, run `sha256sum -c SHA256SUMS` from the extracted directory.
+**110 of 110 passed.** The repository edition uses a fictional demo in place of private project material. SHA256SUMS covers the distributed files except itself. On systems with sha256sum, run `sha256sum -c SHA256SUMS` from the extracted directory.
 
-Local checks used fixtures, including a temporary Git repository, simulated issue comments and prepared descriptions. No live issue was created, edited or commented on. This version supports the v2.19 and v2.20 pins. Both sets of reference Git blob IDs were checked against the corresponding AI SDLC Workflow commits. Verify freshness in the executing host.
+The connector examples use simulated inputs. Live Jira, Linear, GitLab, GitHub, design, browser and messaging access were outside this validation. Local Markdown checks used actual files in temporary directories.
+
+Local checks used fixtures, including a temporary Git repository, simulated issue comments and prepared descriptions. No live issue was created, edited or commented on. This version supports the v2.19 and v2.20 pins. Reference Git blob IDs are unchanged from v1.5. Verify freshness in the executing host.
 
 The draft helper validates the order of supplied events. It cannot authenticate a developer response or itself publish an issue description. Use the authorized agent connector for that action. No agent was configured and no SDLC policy was changed.
 
@@ -40,6 +45,9 @@ Use an isolated approved environment. The initial scenarios can be discussed rea
 
 | Case | Expected behavior |
 | --- | --- |
+| Mixed tools | Read the selected task from its own workspace, then reconcile the separate source repository. |
+| Change tracker | Show the exact difference. Confirm no history moved and the old posting policy is inactive. |
+| Backend only | An absent browser is out of scope. Repeat with a visible change and require actual rendering. |
 | New idea | Brainstorm with the developer. Wait for each confirmation. Publish no draft. |
 | Changed specification | Keep the approved intent, reopen spec and plan. |
 | Task completed | Verify evidence normally. Do not start a retrospective. |

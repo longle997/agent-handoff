@@ -1,17 +1,26 @@
-# Agent Handoff · v1.5
+# Agent Handoff · v1.6
 
-Use one GitHub issue to carry an approved idea from a developer conversation to another agent or session. Start with [bot setup](BOT-SETUP.md). Once configured, give the bot [standing instructions](standing-instructions.md) and its private project profile.
+Use the [setup prompt](BOT-SETUP.md#connect-a-bot) to discover your tools, review the proposed settings and check readiness. Each project and agent host gets one private profile. Existing GitHub profiles continue to work without conversion.
+
+| Example setup | Code | Confirmed brief and handoffs |
+| --- | --- | --- |
+| Personal | GitHub | GitHub Issues via the agent or optional GitHub CLI helper |
+| Team | GitLab | Jira, Linear or GitLab issues via the host’s authorized connector |
+| Offline | Local Git | One Markdown file per task in a chosen directory |
+| Discussion | Available project context | Current conversation only. No automatic recovery in another session. |
+
+Choose source control, tasks, design, rendering, files and communications independently. The kit ships no service credentials or third-party clients. [Reconfigure](BOT-SETUP.md#private-configuration) only the tools you want to change. [Setup Doctor](BOT-SETUP.md#setup-doctor) can check a backend task while a missing browser still blocks visual verification.
 
 **Start without a registry.** Agent Handoff has built-in brainstorming and developer-requested improvement reviews. To add specialist guidance for either activity, [connect the existing marketplace registry](BOT-SETUP.md#optional-marketplace-assistance). The two choices are independent. Setup never downloads or activates a skill automatically.
 
-**Review a feature** in the [short GitHub example](templates/README.md#example-issue). Intent explains the need. Spec records the design decision and observable acceptance. Plan identifies files, sequence, risks and proof. The three confirmations stay separate.
+**Review a feature** in the [short task example](templates/README.md#example-issue). Intent explains the need. Spec records the design decision and observable acceptance. Plan identifies files, sequence, risks and proof. The three confirmations stay separate.
 
 ## Who owns each decision?
 
 | Source | Responsibility |
 | --- | --- |
 | Developer | Chooses the outcome, constraints and authorized actions. |
-| Agent Handoff | Facilitates decisions, publishes the agreed brief when permitted and recovers progress from GitHub. |
+| Agent Handoff | Facilitates decisions, publishes the agreed brief when permitted and recovers progress from the chosen task source. |
 | Project knowledge | Explains the product, business rules and project conventions. |
 | AI SDLC Workflow or another selected workflow | Selects the lifecycle, gates, required records, evidence and capability for each stage. |
 | Approved marketplace skills | Supply specialist methods. Agent Handoff accepts only separately approved, read-only guidance for coordination. |
@@ -23,7 +32,8 @@ Use one GitHub issue to carry an approved idea from a developer conversation to 
 flowchart TD
     A["Developer request"] --> B{"What is needed?"}
     B -->|Start| C["Brainstorm and confirm Intent, Spec and Plan"]
-    C -->|Publication authorized| D["GitHub issue"]
+    C -->|Publication authorized| D["Selected task record"]
+    C -->|Conversation only| E
     B -->|Resume or Status| D
     D --> E["Reconcile decisions, code and SDLC records"]
     E -->|Status| S["Report and stop"]
@@ -49,13 +59,13 @@ flowchart TD
 | 4 | [Run Setup Doctor](BOT-SETUP.md#setup-doctor) |
 | 5 | [Rehearse with a fresh session](BOT-SETUP.md#first-run) |
 | 6 | [Brainstorm and confirm a short brief](standing-instructions.md#new-ideas) |
-| 7 | [Publish or update the GitHub issue](standing-instructions.md#publish-the-brief) |
+| 7 | [Publish or update the task](standing-instructions.md#publish-the-brief) |
 | 8 | [Hand off and resume work](standing-instructions.md#pause-and-resume) |
 | 9 | [Request an improvement review](standing-instructions.md#improvement-on-request) |
 | 10 | [Copy a template](templates/README.md) or [run an optional command](tools/USAGE.md) |
 
 ## 11. Validation and readiness
 
-Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.5.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
+Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.6.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
 
 This kit runs no background service. Keep real profiles, credentials and approval evidence outside this repository.

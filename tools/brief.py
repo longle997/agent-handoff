@@ -1,4 +1,4 @@
-"""In-memory guard for an agent conversation. No storage, GitHub writes or permissions."""
+"""In-memory guard for an agent conversation. No storage, tracker writes or permissions."""
 import argparse
 import hashlib
 import json
@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import providers
+import integrations as links
 from operate import config, distinct
 
 ORDER = ("intent", "spec", "plan")
@@ -149,10 +150,13 @@ class Brief:
 
     def prepare(self,target,existing):
         need(len(self.approved)==3,"Unconfirmed brief.")
-        need(isinstance(target,str) and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#(?:new|[1-9][0-9]*)",target),
-             "Specify owner/repo#new or owner/repo#number.")
-        need(not target.endswith("#new") or existing=="","For a new issue supply an empty original.")
-        body=compose(existing,assemble(self.parts, self.structured))
+        links.task_id(self.profile, target, allow_new=True)
+        mode = links.tracker(self.profile)["provider"] if self.profile else links.NATIVE
+        need(not (target.endswith("#new") or mode in (links.CHAT, links.LOCAL)) or existing=="",
+             "For a new task or a session preview supply an empty original.")
+        body=assemble(self.parts, self.structured)
+        if mode != links.CHAT:
+            body=compose(existing,body)
         return {"target":target,"body":body,"base_digest":hashlib.sha256(existing.encode()).hexdigest(),
                 "changed":body!=existing,"published":False}
 

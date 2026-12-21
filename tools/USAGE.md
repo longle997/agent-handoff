@@ -1,8 +1,96 @@
 # Command reference
 
-Run from the extracted kit directory. Use [bot setup](../BOT-SETUP.md) for project configuration, evidence and scope. Offline tools need only Python 3.9+ and the standard library. Live issue commands require Git and an authenticated GitHub CLI for github.com. A connector-only agent can follow the [standing instructions](../standing-instructions.md) directly.
+Run from the extracted kit directory. Use [bot setup](../BOT-SETUP.md) for project configuration, evidence and scope. Offline tools need only Python 3.9+ and the standard library. The optional GitHub-specific live issue commands require Git and an authenticated GitHub CLI for github.com. A connector-only agent can follow the [standing instructions](../standing-instructions.md) directly.
 
-[Initialize](#initialize-a-private-profile) · [Inspect](#inspect-a-local-layout) · [Audit](#audit-one-stage) · [Doctor](#read-only-setup-check) · [Optional skills](#marketplace-assistance) · [Brief](#idea-conversation-helper) · [Status and resume](#recover-from-a-github-issue) · [Improve](#optional-improvement-review) · [Comment](#draft-and-review-a-comment)
+[Review setup](#review-setup) · [Task sources](#task-sources) · [Initialize](#initialize-a-private-profile) · [Inspect](#inspect-a-local-layout) · [Audit](#audit-one-stage) · [Doctor](#read-only-setup-check) · [Optional skills](#marketplace-assistance) · [Brief](#idea-conversation-helper) · [Status and resume](#recover-from-a-github-issue) · [Improve](#optional-improvement-review) · [Comment](#draft-and-review-a-comment)
+
+## Review setup
+
+Start with the [reusable prompt](../BOT-SETUP.md#connect-a-bot). These optional commands operate on a private directory for one project and host. Use a new path for fresh setup. Use an existing profile to reconfigure. Keep every input private and free of credentials.
+
+```bash
+APP=/path/to/project
+PROFILE=/private/project-host
+python3 -B tools/setup.py propose "$PROFILE" --project-root "$APP"
+```
+
+Discovery checks local Git metadata, common project instructions, knowledge and workflow paths and installed commands. It makes no network probes. The host can pass an authorized inventory such as `{"task_management":[{"provider":"jira","target":"TRIP"}]}` via `--inventory /private/inventory.json`. A single candidate can be proposed on first setup. Resolve competing choices with the owner. Existing choices take precedence on reconfiguration.
+
+For fresh setup, adapt this example in an authorized private location. A current Git branch is proposed when detected. Set `branch` explicitly for a different base or local snapshot. Supply project-specific knowledge paths and the full workflow settings when using an external workflow.
+
+```json
+{
+  "host": "Team assistant",
+  "branch": "main",
+  "workflow": {"name": "Agent Handoff"},
+  "integrations": {
+    "source_control": {"provider": "gitlab"},
+    "task_management": {"provider": "jira", "target": "TRIP"},
+    "browser": {"provider": "host-browser", "requirement": "task-dependent"},
+    "design": {"provider": "figma", "requirement": "task-dependent"}
+  },
+  "ui": {"viewports": ["1280x720", "390x844"]}
+}
+```
+
+For reconfiguration supply only the `integrations` object with just the routes being replaced. For example, use `{"integrations":{"browser":{"requirement":"disabled"}}}` to disable browser use. Replacing a route clears its previous target. Include the new target where applicable. Leave unchanged routes out. Keep older profiles as they are. Once present, `integrations` takes precedence over legacy `services`. Changing source or task identity resets GitHub posting to disabled. No history is transferred.
+
+```bash
+SETTINGS=/private/choices.json
+python3 -B tools/setup.py propose "$PROFILE" --project-root "$APP" --settings "$SETTINGS"
+# Only after reviewing the changes and obtaining the exact decision
+python3 -B tools/setup.py apply "$PROFILE" --project-root "$APP" --settings "$SETTINGS" --approved-id "$REVIEW_ID" --approval-ref "$DECISION"
+python3 -B tools/setup.py doctor "$PROFILE" --project-root "$APP" --rev "$REV"
+```
+
+Use identical inputs for propose and apply, including inventory if supplied. A review ID detects changed inputs. It cannot authenticate approval. Fresh setup creates the profile and policy only. Reconfiguration replaces the reviewed profile after a drift check. Use one writer. Keep the actual decision in the approved location.
+
+Doctor includes required routes. Use `--ui`, `--design`, `--changed src/Button.tsx`, `--notify`, `--need files` or `--resume` to check other scopes. Add `--runtime-root` when checking coordination bindings. For evidence, copy the returned `context` exactly into the [proof format](../templates/health-proof.json). Supply one probe for each UNVERIFIED key with status, UTC observation time and inspected evidence reference. Repeat with `--proof /private/proof.json`. ATTESTED means a matching PASS was supplied within 24 hours. Inspect it independently. Missing knowledge or a blocked route needs resolution before relying on it. Complete the separate stage checks for the actual task.
+
+## Task sources
+
+Use `python3 -B tools/brief.py --profile "$PROFILE"` with the [conversation example](#idea-conversation-helper). Adapt only the final prepare event to the selected destination. The result is always a preview.
+
+| task_management.provider | Selected target | Prepare target |
+| --- | --- | --- |
+| github-issues | example/travel-demo | example/travel-demo#7 or example/travel-demo#new |
+| jira, linear or another host connector | TRIP | TRIP#TRIP-7 or TRIP#new |
+| gitlab | team/app | team/app#7 |
+| local-markdown | Approved absolute directory | today.md |
+| conversation | Empty | conversation |
+
+The host maps the scoped key to its own native ID. Use native formatting if the service cannot preserve Markdown markers. Only GitHub has a bundled remote CLI adapter. Other services use the executing agent’s existing access. No connector is installed by choosing a name.
+
+**Host example.** Read the actual task, every page of activity, linked changes and decisions. Use a private snapshot for offline review when needed. Copy `configuration` from Doctor. Map only verified handoffs to checkpoints and include later decisions in order. Mark partial reads incomplete. The helper has no remote access.
+
+```json
+{
+  "provider": "jira", "configuration": "REPLACE_FROM_DOCTOR",
+  "target": "TRIP#TRIP-7", "state": "open", "complete": true,
+  "description": "Confirmed task brief",
+  "activity": [
+    {"checkpoint": {"done": "Added marker", "next": "Check mobile fit", "revision": "abc"}},
+    {"decision": "Keep the selected day unchanged"}
+  ]
+}
+```
+
+```bash
+python3 -B tools/tasks.py status "$PROFILE" --target 'TRIP#TRIP-7' --rev "$REV" --snapshot /private/snapshot.json
+```
+
+Snapshot resume always returns 2 until reconciled live by the agent. For a checkpoint preview replace status with draft and add `--input /private/note.json`. Check freshness, author, approvals, prior receipts and duplicates in the service. Publish through the authorized connector and re-read. Never treat an offline preview as a receipt.
+
+**Local Markdown example.** Choose a separate existing directory and a simple filename. Use the final prepare result alone as `/private/input.json` for first creation. For a later checkpoint use an object like `{"done":"Added marker","next":"Check mobile fit","detail":"Awaiting test data","revision":"abc"}`. Replace the revision with the current one. Use temporary input only within authorized storage and keep the selected file as the single task record.
+
+```bash
+python3 -B tools/tasks.py draft "$PROFILE" --target today.md --rev "$REV" --input /private/input.json
+# After exact approval of this addition and target
+python3 -B tools/tasks.py save "$PROFILE" --target today.md --rev "$REV" --input /private/input.json --approved-id "$REVIEW_ID" --approval-ref "$DECISION"
+python3 -B tools/tasks.py resume "$PROFILE" --target today.md --rev "$REV"
+```
+
+Save creates once or appends a reviewed note. It never replaces existing briefs. Reconcile edits, changed decisions, missing checkpoints, failed receipts and revision drift manually. Checkpoint hashes detect changes and cannot authenticate authors. Use a trusted single-writer directory. Conversation mode supports session previews only and cannot save or establish durable recovery.
 
 ## Initialize a private profile
 
@@ -12,7 +100,7 @@ Choose an approved new private directory with an existing parent.
 python3 tools/operate.py init ../private-demo --template demo
 ```
 
-Omit `--template demo` for a blank profile. Initialization creates a profile and baseline policy and refuses overwrites. Keep .yaml files valid JSON with quoted keys and no comments or credentials.
+Omit `--template demo` for a blank profile to complete manually. Use proposal mode above for guided setup. Initialization creates a profile and baseline policy and refuses overwrites. Keep .yaml files valid JSON with quoted keys and no comments or credentials.
 
 ## Inspect a local layout
 
@@ -45,7 +133,7 @@ See [stage and scope options](../BOT-SETUP.md#stage-checks). Optionally supply `
 
 ## Read-only setup check
 
-Run from the extracted kit directory. Replace paths and issue number with your actual project. Set the runtime path in the private profile before using a verified workflow home. The SHA must be the actual checkout head.
+This section covers GitHub Issues with the pinned AI SDLC Workflow. For all other setups use [scoped Doctor](#review-setup). Replace paths and issue number with your actual project. Set the runtime path in the private profile before using a verified workflow home. The SHA must be the actual checkout head.
 
 ```bash
 PROFILE=../private-demo
@@ -92,7 +180,7 @@ The CLI verifies local identities and supplies guidance to the agent. It never l
 
 ## Idea conversation helper
 
-Run `python3 -B tools/brief.py` for [intake](../standing-instructions.md#new-ideas). Feed one JSON object per line in the same process. The helper checks order, keeps drafts in memory and cannot authenticate replies or publish.
+Run `python3 -B tools/brief.py --profile "$PROFILE"` for [intake](../standing-instructions.md#new-ideas). Feed one JSON object per line in the same process. The helper checks order, keeps drafts in memory and cannot authenticate replies or publish.
 
 Use the exact field keys below for new drafts. Values are single lines, up to 350 characters each. The 150-word total includes field labels. Use “None” when there is no open question or known material risk. Never invent paths, decisions or successful tests. The helper checks structure. The agent verifies the facts, resolves blockers and gets real approvals.
 
@@ -107,12 +195,12 @@ The following synthetic exchange generates the [example issue](../templates/READ
 {"action":"confirm","section":"spec","revision":2,"developer_reply":"message-02"}
 {"action":"draft","section":"plan","fields":{"files":"`src/dayPicker.tsx` and `tests/dayPicker.test.tsx`.","order":"Test the boundary → update the picker → inspect the layout.","risks":"Device time could mark the wrong day.","proof":"Test differing time zones and compare narrow and wide layouts."}}
 {"action":"confirm","section":"plan","revision":3,"developer_reply":"message-03"}
-{"action":"prepare","target":"owner/repo#new","existing":""}
+{"action":"prepare","target":"example/travel-demo#new","existing":""}
 ```
 
 Legacy `lines` events remain supported for existing integrations. To switch formats, restart at Intent and reconfirm dependent drafts. Existing approved issues remain unchanged unless the developer authorizes an update.
 
-Wait for a real reply to each revision. For existing issues use owner/repo#number and the latest body. Review owner-written sections manually. Publish the verified diff through the authorized connector.
+Wait for a real reply to each revision. For existing GitHub issues use owner/repo#number and the latest body. Review owner-written sections manually. Publish the verified diff through the authorized connector.
 
 ## Optional improvement review
 
@@ -122,7 +210,7 @@ Only after a direct user request, the agent can investigate a reported failure. 
 python3 -B tools/issue_ops.py improve "$PROFILE" --request "Investigate repeated UI corrections"
 ```
 
-For an explicitly requested comparison, supply `--outcomes` with a [private sample](../templates/outcomes.json) of one to three issues, complete results and matching Doctor context.
+For an explicitly requested comparison, supply `--outcomes` with a [private sample](../templates/outcomes.json) of one to three issues, complete results and matching Doctor context. For other providers replace `issues` with `tasks` and `number` with the scoped `target`. Set `repo` to the configured repository. Inspect each evidence reference manually.
 
 After an authorized correction, optionally add `--replay PASS PASS --evidence "Review record 7"`. Supply the previously failing case then the previously passing control. Use PASS, FAIL or UNVERIFIED. A failing control means regression. Otherwise unknowns are inconclusive. The helper summarizes supplied results without running tests or changing policy.
 

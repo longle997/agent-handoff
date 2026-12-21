@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import integrations as links
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = "project-profile.yaml"
@@ -55,11 +56,16 @@ def digest(data):
 
 def config(folder):
     p, policy = read(folder / PROFILE), read(folder / POLICY)
+    return validate(p, policy)
+
+def validate(p, policy):
     require(p.get("schema") == 1 and policy.get("schema") == 1, "Unsupported schema")
     require(p.get("policy") == POLICY, "Use a sibling approval-policy.yaml")
     for name, data in [(PROFILE, p), (POLICY, policy)]:
         model = read(ROOT / "templates" / name)
         for key, val in model.items():
+            if key == "integrations":
+                continue  # validated separately, including legacy profiles
             require(type(data.get(key)) is type(val), "Missing or invalid " + key)
             if isinstance(val, dict):
                 for k, v in val.items():
@@ -70,9 +76,9 @@ def config(folder):
     require(policy["independent_review"], "Independent review required for this kit")
     require(p["bot"] == read(ROOT / "templates" / PROFILE)["bot"] and p["bot"]["improvement"]=="user-request-only",
             "Use the session-only bot profile with improvement on explicit request")
-    require(p["issue"]["source"]=="github" and p["services"]["backlog"]=="GitHub Issues", "Use the GitHub issue profile")
-    require(p["issue"]["write_mode"] in ("disabled","delivery-only","approved-milestones"),"Unsupported comment policy")
-    require(all(text(a) for a in p["issue"]["trusted_authors"]), "Invalid author")
+    links.validate(p)
+    if links.tracker(p)["provider"] == links.NATIVE:
+        require(all(text(a) for a in p["issue"]["trusted_authors"]), "Invalid author")
     f=p["workflow"]["engineering_files"]
     require(isinstance(f.get("parent"),str) and isinstance(f.get("access"),str),"Invalid engineering file settings")
     return p, digest(json.dumps([p, policy], sort_keys=True).encode())
@@ -134,9 +140,16 @@ def check(args):
     inferred = any(suggests_ui(path) for path in paths)
     if inferred and not (args.ui or args.design):
         print("UI checks included from supplied paths. Confirm affected screens and references.")
-    keys = required(args.stage, args.ui or inferred, args.design, True, args.notify)
+    routes = links.routes(p)
+    mode = routes[links.TASK]["provider"]
+    keys = required(args.stage, args.ui or inferred, args.design, mode != links.CHAT or args.tracker, args.notify)
+    if "integrations" in p:
+        keys.extend(k for k in ("source_control", "browser", "design", "files", "communication")
+                    if routes[k]["requirement"] == "required" and k not in keys)
+    if args.files and "files" not in keys:
+        keys.append("files")
     if args.stage in ("resume","unattended"):
-        keys.append("issue_checkpoint")
+        keys.append("issue_checkpoint" if mode == links.NATIVE else "task_checkpoint")
     ctx.update(stage=args.stage, required=keys)
     if args.command == "audit":
         report = {"context":ctx, "checks":{k:{"status":"UNVERIFIED","evidence":"","next":""} for k in keys}}
@@ -154,27 +167,27 @@ def check(args):
     need("branch", p["branch"])
     for k in ["entry","index"]:
         need("knowledge."+k, p["knowledge"][k])
-    for k in ["name","source","pin","version","setup","validation","runtime","rules"]:
+    builtin = p["workflow"]["name"] == "Agent Handoff"
+    for k in (["name"] if builtin else ["name","source","pin","version","setup","validation","runtime","rules"]):
         need("workflow."+k, p["workflow"][k])
     workflow = p["workflow"]
     if workflow["name"] == "AI SDLC Workflow" and workflow["version"] in WORKFLOW_PINS:
         require(workflow["pin"] == WORKFLOW_PINS[workflow["version"]], "Unexpected AI SDLC Workflow pin")
-    if "records" in keys or "recovery" in keys:
+    if not builtin and ("records" in keys or "recovery" in keys):
         need("workflow.engineering_files.parent",p["workflow"]["engineering_files"]["parent"])
         if p["workflow"]["engineering_files"]["access"] != "verified":
             gaps.append("workflow.engineering_files.access")
-    if "notification" in keys:
-        need("services.notifications",p["services"]["notifications"])
-        if p["services"]["notifications"].strip().lower() == "conversation only":
-            gaps.append("external notifications disabled")
-    if "browser" in keys:
-        need("services.browser",p["services"]["browser"])
-        if not p["ui"]["viewports"] or not all(text(v) for v in p["ui"]["viewports"]):
-            gaps.append("ui.viewports")
-    if "design_access" in keys:
-        need("services.design",p["services"]["design"])
-    if "tracker" in keys:
-        need("services.backlog",p["services"]["backlog"])
+    aliases = {"notification": "communication", "design_access": "design", "tracker": links.TASK}
+    for key in keys:
+        capability = aliases.get(key, key)
+        if capability in routes:
+            need(capability, routes[capability]["provider"])
+    if mode == links.NATIVE:
+        need("task target", routes[links.TASK]["target"])
+    if mode == links.CHAT and ("tracker" in keys or "recovery" in keys):
+        gaps.append("conversation only, no durable recovery")
+    if "browser" in keys and (not p["ui"]["viewports"] or not all(text(v) for v in p["ui"]["viewports"])):
+        gaps.append("ui.viewports")
     if args.stage in {"build","review","deliver"} and p["autonomy_target"] == "L0":
         gaps.append("advisory mode")
     if args.stage == "unattended":
@@ -267,7 +280,7 @@ def main():
             cmd.add_argument("--stage",choices=list(GROUPS),required=True)
             cmd.add_argument("--changed", nargs="+", default=[], metavar="PATH",
                              help="Include UI checks for likely visual files in the supplied diff")
-            for flag in ["ui","design","tracker","notify"]:
+            for flag in ["ui","design","tracker","notify","files"]:
                 cmd.add_argument("--"+flag, action="store_true")
         else:
             cmd.add_argument("--records",nargs="+",type=Path,required=True)
@@ -281,6 +294,6 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, KeyError, TypeError, AttributeError) as error:
         print("Check failed:", error, file=sys.stderr)
         sys.exit(1)

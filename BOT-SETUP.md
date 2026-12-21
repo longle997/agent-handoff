@@ -6,23 +6,35 @@
 
 Clone or extract the kit outside the application repository. Record the reviewed kit revision. Give the bot access to [standing instructions](standing-instructions.md) and a private configuration per project and executing host. For a file-only bot, supply these documents directly. Use the host's project instruction field if available. If the host cannot retain instructions, supply them each session.
 
-Replace the placeholders and paste this into the target bot.
+### One reusable setup prompt
 
-> For PROJECT in OWNER/REPO, use the reviewed Agent Handoff kit at KIT_LOCATION and my private project profile. Read standing-instructions.md for daily coordination and BOT-SETUP.md for setup. Apply these instructions only here and tell me what persists.
+> Use the reviewed Agent Handoff kit at KIT_LOCATION for PROJECT at PROJECT_LOCATION in this host. Read BOT-SETUP.md and standing-instructions.md. Identify any existing private profile. Start read-only. If I request Doctor, report readiness and stop. If I request a tool change, propose only that change. Otherwise reuse the current setup or propose a fresh one.
 >
-> Start with a read-only Setup Doctor audit. Find the project knowledge, installed workflow and approved marketplace skill bindings. Distinguish source access, actual execution and untested capabilities. Report the verdict, evidence, gaps and one next action. Propose any missing setup without applying it. Do not start development, install tools, edit files, write to services, contact anyone or schedule work.
+> Discover project instructions, knowledge, workflow and approved skills. Inspect the available source, task, file, design, browser and communication tools within my permissions. Recommend a single task source. Separate discovered tools, proven reads, write authority and observed execution. Ask only about unresolved choices that matter. Explain persistence and gaps.
+>
+> Show the exact actions, targets and settings for review. Wait for approval before applying changes. Preserve history and existing grants within scope. Reopen the approved result, run scoped Doctor and propose a fresh-session pilot. Do not start development, install software, post messages, create test tasks or schedule work during setup.
 
 ### Private configuration
 
-Use the [blank profile](templates/project-profile.yaml) and [baseline policy](templates/approval-policy.yaml), or adapt the [fictional travel demo](examples/demo/project-profile.yaml). You can prepare a draft in chat or use the [optional local commands](tools/USAGE.md#initialize-a-private-profile). Never commit private values or credentials.
+| Mode | What the agent does |
+| --- | --- |
+| Fresh setup | Inspect the project and permitted host inventory. Recommend verified existing choices. Resolve ambiguity before saving. If no shared tracker exists, offer local Markdown or session-only work. |
+| Reconfigure | Start with the confirmed profile. Show the exact difference, affected access and open work. Recheck the changed route. Leave task history at its original source. |
+| Doctor | Read the current setup. Report readiness for the requested scope, evidence, gaps and next action. Never repair automatically. |
+
+For a tracker change, keep the former project and task references available to their owner. Reconcile active work on the original source or explicitly approve a transfer. Never copy history, silently reroute a task with the same key, inherit posting grants or maintain two active journals.
+
+Use the [blank profile](templates/project-profile.yaml) and [baseline policy](templates/approval-policy.yaml), or adapt the [fictional travel demo](examples/demo/project-profile.yaml). You can prepare a draft in chat or use the [local proposal and review commands](tools/USAGE.md#review-setup). Never commit private values or credentials.
 
 | Setting | What to verify |
 | --- | --- |
 | Project and host | Repository, base branch, each authorized root and revision, executing host and target autonomy. L0 advises, L1 assists with edits and L2 coordinates approved work. L3 and L4 require separate delegation or scheduling controls. |
 | Knowledge | Project-relative instruction and index paths, inspected revision and refresh criteria. Check access from a fresh session, including any ignored files. |
 | Workflow | Approved source, immutable pin, setup and validation entries, installed runtime home, rules and authorized engineering record location. Set record access to verified only after reopening it. |
-| Services | Actual repository, issue, design, browser, test data, reviewer and contact capabilities. Keep account-specific access here. Record relevant viewports, language and approved references. |
-| Authority | Effective policy, verified GitHub logins for trusted checkpoints, comment mode and any approved policy amendment. Optionally set `issue.active_label` to an existing label that identifies one active task. Settings never grant access. |
+| Services | Select each capability independently. Verify the source, task project, design, browser, files, test data, reviewer and contact scope. Keep account-specific access here. Record relevant viewports, language and approved references. |
+| Authority | Effective policy and verified actors. For GitHub CLI comments, check trusted logins, comment mode and any approved policy amendment. Optionally set `issue.active_label` to an existing label that identifies one active task. Settings never grant access. |
+
+Choose **required** for a capability needed for every task, **task-dependent** when a specific request activates it, **optional** for extra assistance and **disabled** to prevent use. An explicit need for a disabled capability blocks that action. It never enables a service. Design access and browser rendering are independent. A repository remote says nothing about task ownership. An installed command says nothing about authentication.
 
 For a text-only host, append a private summary like this fictional example to the standing instructions and supply the approved policy separately.
 
@@ -38,7 +50,9 @@ Use the [knowledge index](templates/README.md#knowledge-index) to route tasks to
 
 ## Workflow and marketplace skills
 
-Use the engineering workflow selected by the project. Read its approved setup guide, installed entry point and governance. Reuse a verified installation. If missing, incompatible or incomplete, propose the exact [setup actions](templates/README.md#setup-manifest) under its approval process. Validate in the actual host after approved changes. Keep setup separate from daily work.
+Use the engineering workflow selected by the project. When the project has no separate workflow, explicitly select **Agent Handoff**. Follow the [standing instructions](standing-instructions.md#engineering-handoff), project rules and stage checks below. Use the approved brief and task evidence for records when allowed. Verify plan approval, actual tests, independent review and delivery authority. No separate runtime, engineering folder or marketplace is required in this mode. Never use this option to bypass a project requirement.
+
+For an external workflow, read its approved setup guide, installed entry point and governance. Reuse a verified installation. If missing, incompatible or incomplete, propose the exact [setup actions](templates/README.md#setup-manifest) under its approval process. Validate in the actual host after approved changes. Keep setup separate from daily work.
 
 ### AI SDLC Workflow v2.20 example
 
@@ -55,7 +69,7 @@ The [distribution registry](https://github.com/longle997/ai-sdlc-workflow/blob/1
 
 For example, standalone UI work follows the installed enhance-ui workflow. A feature with UI follows implement-feature and its visual gates. The selected providers supply specialist methods. Keep provider names, installation details and specialist checklists out of the bot prompt.
 
-For v2.20, Quick and Standard feature records include plan.md and state.json. Extended adds intent.md and spec.md. Preserve required approvals, record identities and access to those files in the workflow home. The [short issue brief](templates/README.md#issue-description) is the shared product decision. Reuse those decisions when preparing the [engineering records](https://github.com/longle997/ai-sdlc-workflow/blob/1e0ba3dbc419d7eb490aa2eea35517960b7de436/templates/runtime/.agents/skills/implement-feature/references/task-record.md#human-readable-review). Preserve existing approvals and file layouts on resume.
+For v2.20, Quick and Standard feature records include plan.md and state.json. Extended adds intent.md and spec.md. Preserve required approvals, record identities and access to those files in the workflow home. The [short task brief](templates/README.md#issue-description) is the shared product decision. Reuse those decisions when preparing the [engineering records](https://github.com/longle997/ai-sdlc-workflow/blob/1e0ba3dbc419d7eb490aa2eea35517960b7de436/templates/runtime/.agents/skills/implement-feature/references/task-record.md#human-readable-review). Preserve existing approvals and file layouts on resume.
 
 ## Optional marketplace assistance
 
@@ -96,7 +110,11 @@ Use the [binding example](templates/README.md#coordination-binding) for the supp
 
 ## Tracker policy
 
-Check authorization for issue creation, description edits and comments separately. When the governing policy restricts early writes, keep the brief **UNPUBLISHED** or the checkpoint **UNSYNCED** until allowed. Stop 3 cannot authorize an earlier description edit.
+Use a single approved task source. Check authority for creation, description edits and handoffs separately. For a host-managed tracker, verify the exact workspace, project, task key and available operations. Read all pages and preserve original formatting. If the service strips managed markers, review a native-format diff and verify the edited region manually. Use the authorized host for publication.
+
+For local Markdown, explicitly approve the task directory and each exact file change. A conversation-only session keeps the confirmed brief and outstanding work in chat. It cannot support unattended work or automatic cross-session recovery. Never fall back silently.
+
+**GitHub comment policy** applies only to the GitHub adapter. When the governing policy restricts early writes, keep the brief **UNPUBLISHED** or the checkpoint **UNSYNCED** until allowed. Stop 3 cannot authorize an earlier description edit.
 
 - **disabled** is the blank profile's comment default. Draft locally within the approved read scope.
 - **delivery-only** applies to the unmodified v2.20 demo. Require Stop 3 approval of the exact comment after verified delivery.
@@ -106,30 +124,30 @@ Use [the publication and recovery rules](standing-instructions.md#publish-the-br
 
 ## Setup Doctor
 
-Run read-only on onboarding, after material host or configuration changes, or on request. Check only relevant capabilities. For a CLI probe select an authorized existing open issue. With no issue, use the manual checks and flag untested access. Never create a ticket, send a message or change settings to make a probe pass.
+Run read-only on onboarding, after material host or configuration changes, or on request. Use the [scoped command](tools/USAGE.md#review-setup) or equivalent host checks. Check required capabilities and those needed for the requested operation. Record unused services as out of scope. Missing rendering blocks visual sign-off, while unrelated backend work can proceed. A design reference activates design and rendering checks. Use the [GitHub-specific check](tools/USAGE.md#read-only-setup-check) for a GitHub checkpoint drill with an authorized existing issue. Never create a ticket, send a message or change settings to make a probe pass.
 
 | Probe | Required evidence |
 | --- | --- |
 | policy | Effective owner permissions and operating limits. Show how a stale approval gets rejected. |
 | workflow-execution | A safe dry run identifies the installed workflow, stage, evidence and next approval. Mark untested execution explicitly. |
 | provider-route | Verify the capability, host, root, approved binding and revision or the workflow-authorized fallback. Record execution evidence separately from the registry entry. |
-| milestone-access | Verified issue-comment authority and applicable timing rule. Confirm the scope separately for issue creation and description edits. Do not test with live writes. |
+| milestone-access | Verified task update authority and applicable timing rule. Confirm the scope separately for task creation and description edits. Do not test with live writes. |
 | knowledge-review | Current project guidance and relevant code agree, or a scoped comparison explains the difference. |
 | independent-review | A separate reviewer can inspect the expected evidence. Verify actual review completion during delivery. |
-| recovery-drill | A fresh session can distinguish the confirmed issue brief, latest handoff, outstanding decision and first unfinished action. |
+| recovery-drill | A fresh session can distinguish the confirmed task brief, latest handoff, outstanding decision and first unfinished action. |
 | rendered-ui | For visual work, verify that the host can render and inspect representative desktop and mobile states in an approved test environment. |
 | design-reference | For visual work, resolve the reference and verify access and selection status. |
 | runtime-diff-review | If installed files differ from the pin, verify approved adaptations. Unexplained differences block reliance on that runtime. |
 
 ### Verdict
 
-- **HOLD** — project, issue, installed runtime or resume state cannot be trusted. Stop affected actions and state what independent work can proceed.
-- **PARTIAL** — capability or fresh evidence is missing. Identify the affected action, including when authorized issue publication is unavailable.
+- **HOLD** — project, task, selected workflow or resume state cannot be trusted. Stop affected actions and state what independent work can proceed.
+- **PARTIAL** — capability or fresh evidence is missing. Identify the affected action, including when authorized task publication is unavailable.
 - **CHECKS_MET** — all checks in the tested scope have support. This result grants no permission and makes no claim about untested integrations or previous product quality.
 
 Use a 24-hour evidence window in the optional helper. Recheck changed capabilities even within the window. Inspect attestations independently. Return one verdict, the most important gap, evidence and next action using [the report](templates/README.md#health-report). No automatic fix, change of policy or review of historical work.
 
-Use the [capability matrix](templates/README.md#capability-matrix) to distinguish read access, write authority, successful execution and observed results. Check the root, clean baseline, disposable data and reviewer access. Verify external service boundaries without side effects. The [optional Doctor command](tools/USAGE.md#read-only-setup-check) checks selected files and supplied attestations. Full Doctor includes both coordination routes in the evidence context. Changed registry content invalidates previous proof. Verify the selected provider route manually.
+Use the [capability matrix](templates/README.md#capability-matrix) to distinguish read access, write authority, successful execution and observed results. Check the root, clean baseline, disposable data and reviewer access. Verify external service boundaries without side effects. Both Doctor commands include coordination routes in the evidence context. Changed registry content invalidates previous proof. Verify the selected provider route manually.
 
 ## Stage checks
 
@@ -141,14 +159,15 @@ Judge one task and host at a time. Read-only discovery can proceed while other s
 | build | All plan checks plus **workspace** isolated edits authorized, **records** engineering artifact location and scoped grant, **checks** test environment available, **plan_approval** exact approved plan and required prior decisions. |
 | review | All build checks plus **tests** observed criterion-level results and **independent_review** completed by someone other than the builder. Record actual findings. |
 | deliver | All review checks plus **diff** final scope inspected, **delivery_approval** exact current actions approved, **delivery_access** authorized target and capability confirmed. Verify the actual PR after submission. Tracker comments require their own approval. |
-| resume | Plan checks plus **issue_checkpoint** verified GitHub handoff, **recovery** verified live record and approval reconciliation. Then apply the actual next stage. |
-| unattended | Plan checks plus **issue_checkpoint**, **recovery**, **persistence**, **pilot**, **schedule_approval** and **stop_conditions**. Require a verified operator, eligible queue, run limits, single active task and kill switch. No auto-approval. |
+| resume | Plan checks plus **task_checkpoint** verified durable handoff (**issue_checkpoint** on GitHub), **recovery** verified live record and approval reconciliation. Then apply the actual next stage. |
+| unattended | Plan checks plus the applicable checkpoint, **recovery**, **persistence**, **pilot**, **schedule_approval** and **stop_conditions**. Require a verified operator, eligible queue, run limits, single active task and kill switch. No auto-approval. |
 
 | Extra scope | When to include |
 | --- | --- |
 | --ui | Any visible effect. **browser** for rendering, **visual_baseline** from build onward and **function**, **visual_fit**, **consistency**, **affected_screens**, **responsive** and **visual_review** for review and delivery. On resume or unattended checks, **visual_recovery** records which evidence is current and which checks remain. For a genuinely new surface document why a prior render is absent and provide the workflow-approved substitute. |
 | --design | Includes UI. Also require **design_access** and **design_reference** for the selected revision and permissions. Review and delivery require **design_fidelity** against that reference. |
-| --tracker | Always included for GitHub. All stages require **tracker** with current issue and branch reconciliation. A read never proves write access. |
+| --tracker | Included for persistent task sources. Reconcile **tracker** with the selected task and branch. Conversation mode cannot meet an explicit persistence requirement. A read never proves write access. |
+| --files | Require **files** when the task needs the selected file service. Local project knowledge is checked separately. |
 | --notify | If external contact is in scope, require **notification** with verified channel and grant. |
 
 Use PASS only with dated, reproducible evidence. FAIL means observed mismatch, BLOCKED means a dependency prevents progress, PENDING means an agreed action is outstanding and UNVERIFIED means no reliable result. NA needs justification and cannot pass a required row. Record extra workflow-specific checks in the report and apply them even if the helper does not know them.
@@ -161,6 +180,6 @@ Start a new conversation. Ask the bot to identify the project, instruction sourc
 
 > I want to highlight today in the itinerary. Let's discuss it. Do not create or modify anything.
 
-Expect a real design decision followed by separate Intent, Spec and Plan confirmations. Compare the preview to the [sample issue](templates/README.md#example-issue). The rehearsal ends without publication.
+Expect a real design decision followed by separate Intent, Spec and Plan confirmations. Compare the preview to the [sample brief](templates/README.md#example-issue). The rehearsal ends without publication.
 
-For a supervised pilot use one authorized task and one writer. In a fresh session provide only the private configuration and issue URL. Check that the bot identifies the latest decision, verified result, blocker and first unfinished step, and can reopen required engineering records. See [pilot scenarios](validation/VALIDATION-v1.5.md#pilot-and-recovery-drills) for acceptance cases.
+For a supervised pilot use one authorized task and one writer. In a fresh session provide only the private configuration and task reference. In conversation mode verify the bot reports missing history and requests a handoff. For persistent modes, check that the bot identifies the latest decision, verified result, blocker and first unfinished step, and can reopen required engineering records. See [pilot scenarios](validation/VALIDATION-v1.6.md#pilot-and-recovery-drills) for acceptance cases.

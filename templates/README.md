@@ -1,6 +1,6 @@
 # Copyable templates
 
-Copy only the section you need. The [standing instructions](../standing-instructions.md) govern task coordination. Keep private evidence in its authorized location. The [setup guide](../BOT-SETUP.md) links to the machine-readable profile and policy.
+Use the same brief and resume note in a tracker, approved Markdown task file or current conversation. Copy only the section you need. The [standing instructions](../standing-instructions.md) govern task coordination. Keep private evidence in its authorized location. The [setup guide](../BOT-SETUP.md) links to the machine-readable profile and policy.
 
 [Issue description](#issue-description) · [Example issue](#example-issue) · [Resume note](#resume-note) · [Verification](#verification)
 
@@ -88,6 +88,7 @@ For UI changes summarize function, visual fit and consistency independently. Lis
 
 ```markdown
 Project • host • root • revision • manifest version • requested outcome
+Mode • selected capabilities and targets • current → proposed • unresolved choices • continuity limits
 
 | ID | Exact command or action | Files or service and scope | Dependencies and version | Data, permission and cost | Verification and reversal | Decision reference |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -133,7 +134,7 @@ Project • host • task • branch and revision • timestamp • operator
 | Browser capture | | | | | UNVERIFIED | |
 | Image inspection | | | | | UNVERIFIED | |
 | Independent review | | | | | UNVERIFIED | |
-| GitHub checkpoint and cross-session recovery | | | | | UNVERIFIED | |
+| Task checkpoint and cross-session recovery | | | | | UNVERIFIED | |
 | External notification | | | | | UNVERIFIED | |
 ```
 
@@ -146,7 +147,7 @@ Project • host • task • branch and revision • timestamp • operator
 - **Gap** — what is unverified or blocked and why it matters.
 - **Next** — the smallest permitted action.
 
-Keep private configuration details out of the issue. A readiness result is neither approval nor a retrospective.
+Keep private configuration details out of the task. A readiness result is neither approval nor a retrospective.
 ```
 
 ## Readiness report
@@ -185,7 +186,7 @@ Task and goal • selected host • workflow pin • branch • approved plan re
 | Baseline and scope | | |
 | Plan approval | | |
 | Authorized implementation | | |
-| GitHub checkpoint and session recovery | | |
+| Task checkpoint and session recovery | | |
 | Verification and independent review | | |
 | Delivery decision and receipt if authorized | | |
 

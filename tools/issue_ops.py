@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from urllib.parse import urlencode
 import providers
+import integrations as links
 from operate import config, read, require, text, distinct, digest, POLICY, ROOT, WORKFLOW_PINS
 
 MARK = "<!-- agent-kit:1 "
@@ -40,9 +41,10 @@ def gh(path, method="GET", body=None, pages=False):
     return rows
 
 def repo_name(p):
-    name=p["repository"].removeprefix(GITHUB).rstrip("/")
-    require(re.fullmatch(r"[\w.-]+/[\w.-]+",name,re.ASCII) and
-            all(x not in (".","..") for x in name.split("/")), "Use a GitHub.com repository URL or owner/name")
+    task = links.tracker(p)
+    require(task["provider"] == links.NATIVE, "GitHub commands require the github-issues route")
+    name = task["target"]
+    require(links.valid_repo(name), "Use a GitHub.com repository URL or owner/name")
     return name
 
 def fetch(repo, number):
@@ -170,6 +172,9 @@ def checkpoint(args, p, fp, data, repo):
     require(not args.snapshot and args.approved_id==identity,"Review ID mismatch. Re-read and review the latest issue.")
     require(text(args.approval_ref),"Supply the actual approval reference")
     require(p["autonomy_target"]!="L0","Advice-only profile")
+    require(p["repository"].removeprefix(GITHUB).rstrip("/") == repo and
+            links.routes(p)["source_control"]["provider"] == "github",
+            "Use the authorized host for cross-repository or mixed-service posts")
     require(p["issue"]["write_mode"] in ("delivery-only","approved-milestones"),"Issue writes disabled")
     if args.phase!="delivered":
         require(p["issue"]["write_mode"]=="approved-milestones" and text(p["issue"]["milestone_policy"]),
@@ -219,17 +224,24 @@ def project(root,repo,p):
             safe(root,str(Path(k["index"]).parent/rel))
     return head
 
-def outcomes(data,ctx):
+def outcomes(data,ctx,profile=None):
     require(all(data.get(k)==ctx[k] for k in ["repo","host","configuration"]),"Outcome scope mismatch")
-    rows=data["issues"]
-    require(isinstance(rows,list) and 1<=len(rows)<=3,"Use the last one to three distinct issues")
+    generic = profile is not None and links.tracker(profile)["provider"] != links.NATIVE
+    rows=data["tasks" if generic else "issues"]
+    require(isinstance(rows,list) and 1<=len(rows)<=3,"Use the last one to three distinct tasks")
     seen=set()
     counts=dict.fromkeys(["lost_state","unauthorized_action","false_completion","owner_rework","duplicate_update"],0)
     for row in rows:
-        n=row["number"]
-        require(type(n) is int and n>0 and n not in seen,"Duplicate or invalid issue")
+        if generic:
+            n = row["target"]
+            links.task_id(profile, n)
+            require(text(row["evidence"]), "Supply an inspected task evidence reference")
+        else:
+            n=row["number"]
+            require(type(n) is int and n>0,"Invalid issue")
+            require(text(row["evidence"]) and row["evidence"].startswith(GITHUB+ctx["repo"]+"/issues/"+str(n)+"#issuecomment-"),"Expected issue evidence link")
+        require(n not in seen, "Duplicate task")
         seen.add(n)
-        require(text(row["evidence"]) and row["evidence"].startswith(GITHUB+ctx["repo"]+"/issues/"+str(n)+"#issuecomment-"),"Expected issue evidence link")
         for name in counts:
             require(type(row.get(name)) is bool,"Missing or unknown outcome "+name)
             counts[name]+=int(row[name])
@@ -375,8 +387,10 @@ def improve(a,p,fp):
         raise ValueError("Use --evidence with --replay")
     if a.outcomes:
         data=read(a.outcomes)
-        stats=outcomes(data, {"repo":repo_name(p), "host":p["host"], "configuration":fp})
-        result.update(counts=stats,sample_size=len(data["issues"]),
+        native = links.tracker(p)["provider"] == links.NATIVE
+        repo = repo_name(p) if native else p["repository"]
+        stats=outcomes(data, {"repo":repo, "host":p["host"], "configuration":fp}, p)
+        result.update(counts=stats,sample_size=len(data["issues" if native else "tasks"]),
                       critical=any(stats[k] for k in ("lost_state","unauthorized_action","false_completion")))
     print(json.dumps(result,ensure_ascii=False,indent=2))
     return 0
