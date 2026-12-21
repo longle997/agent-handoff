@@ -7,9 +7,16 @@ import sys
 from pathlib import Path
 
 import providers
-from operate import config
+from operate import config, distinct
 
 ORDER = ("intent", "spec", "plan")
+FIELDS = {
+    "intent": {"problem": "Problem", "outcome": "Proposed outcome", "affected": "People and systems",
+               "constraints": "Constraints", "questions": "Open questions"},
+    "spec": {"concerns": "Concerns and decisions", "requirements": "Requirements",
+             "design": "Design", "acceptance": "Acceptance"},
+    "plan": {"files": "Files that change", "order": "Order of work", "risks": "Risks", "proof": "Proof"},
+}
 START = "<!-- agent-brief:start -->"
 END = "<!-- agent-brief:end -->"
 
@@ -24,12 +31,26 @@ def clean(s):
          "Omit mentions, local paths and hidden markers.")
     return s
 
-def assemble(parts):
+def draft_rows(section, data):
+    if "fields" in data:
+        values = data["fields"]
+        labels = FIELDS[section]
+        need("lines" not in data and isinstance(values, dict) and values.keys() == labels.keys(),
+             "Supply exactly these fields for " + section + ": " + ", ".join(labels))
+        return [f"**{label}** — {clean(values[key])}" for key, label in labels.items()]
+    # Keep legacy JSONL sessions readable without changing already confirmed text.
+    rows = data.get("lines")
+    need(isinstance(rows, list) and 1 <= len(rows) <= (1 if section == "intent" else 3),
+         "Use named fields or the legacy line format.")
+    return [clean(row) for row in rows]
+
+
+def assemble(parts, structured=False):
     lines = []
     for k in ORDER:
         rows = parts[k]
         lines.append("## "+k.title()+"\n\n"+("\n".join(
-            ("" if k=="intent" else "- " if k=="spec" else f"{i}. ")+row
+            ("- " if structured or k=="spec" else "" if k=="intent" else f"{i}. ")+row
             for i,row in enumerate(rows,1))))
     return "\n\n".join(lines)
 
@@ -60,6 +81,7 @@ class Brief:
         self.idea=None
         self.decision=None
         self.parts={}
+        self.structured=None
         self.approved={}
         self.seen_replies=set()
         self.counter=0
@@ -89,13 +111,16 @@ class Brief:
             need(k in ORDER,"Choose intent, spec or plan.")
             idx=ORDER.index(k)
             need(all(key in self.approved for key in ORDER[:idx]),"Confirm earlier drafts first.")
-            rows=data.get("lines")
-            need(isinstance(rows,list) and 1<=len(rows)<=(1 if k=="intent" else 3),
-                 "Use one intent line and up to three spec or plan lines.")
-            rows=[clean(s) for s in rows]
-            candidate={**self.parts,k:rows}
-            need(sum(len(line.split()) for name in ORDER[:idx+1] for line in candidate[name])<=150,
-                 "Condense to 150 words across all three sections.")
+            structured = "fields" in data
+            need(idx == 0 or structured == self.structured,
+                 "Use the same format throughout, or redraft Intent to change format.")
+            rows = draft_rows(k, data)
+            candidate = {**self.parts, k: rows}
+            # Count the labels and content, excluding the generated dash separator.
+            words = sum(len(line.split()) - int(structured)
+                        for name in ORDER[:idx+1] for line in candidate[name])
+            need(words <= 150, "Condense to 150 words across all three sections.")
+            self.structured = structured
             for key in ORDER[idx:]:
                 self.parts.pop(key,None)
                 self.approved.pop(key,None)
@@ -117,9 +142,9 @@ class Brief:
         if assistance:
             result["assistance"] = assistance
         if len(self.approved)==3:
-            result["confirmed_description"]=assemble(self.parts)
+            result["confirmed_description"]=assemble(self.parts, self.structured)
         elif self.pending and self.pending["section"]=="plan":
-            result["private_preview"]=assemble(self.parts)
+            result["private_preview"]=assemble(self.parts, self.structured)
         return result
 
     def prepare(self,target,existing):
@@ -127,7 +152,7 @@ class Brief:
         need(isinstance(target,str) and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#(?:new|[1-9][0-9]*)",target),
              "Specify owner/repo#new or owner/repo#number.")
         need(not target.endswith("#new") or existing=="","For a new issue supply an empty original.")
-        body=compose(existing,assemble(self.parts))
+        body=compose(existing,assemble(self.parts, self.structured))
         return {"target":target,"body":body,"base_digest":hashlib.sha256(existing.encode()).hexdigest(),
                 "changed":body!=existing,"published":False}
 
@@ -145,7 +170,7 @@ if __name__=="__main__":
     session = Brief(profile, args)
     for line in sys.stdin:
         try:
-            request=json.loads(line)
+            request=json.loads(line, object_pairs_hook=distinct)
             action=request.pop("action")
             out=(session.prepare(**request) if action=="prepare" else session.apply(action,**request))
             print(json.dumps(out,ensure_ascii=False),flush=True)

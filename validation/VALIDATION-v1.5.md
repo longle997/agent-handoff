@@ -1,6 +1,6 @@
-# Release validation · AI Agent Operating Kit v1.4
+# Release validation · AI Agent Operating Kit v1.5
 
-20 December 2026 · Python 3.12 · Local offline test suite
+21 December 2026 · Python 3.12 · Local offline test suite
 
 Run `python3 -B -m unittest discover -s validation -v` from the extracted directory. The suite runs the command-line helper in temporary directories with synthetic evidence. No additional packages are needed.
 
@@ -12,6 +12,7 @@ Run `python3 -B -m unittest discover -s validation -v` from the extracted direct
 | 15–19 | Passed | Matching snapshot, changed or missing record, different task and duplicate keys |
 | 20–24 | Passed | Layout presence, escaped path, unexpected pin, forbidden merge and chat-only contact |
 | 25–28 | Passed | UI detection from changed paths, scope drift, pending visual recovery, design mismatch and nonvisual edits |
+| 29 | Passed | Layout checks with both workflow pins and a missing Spec template |
 | Issue 01–06 | Passed | Simulated posting, duplicate refusal, policy, stale draft, edits, untrusted author and competing updates |
 | Issue 07–12 | Passed | Wrong target, unsafe mention, missing PR, later decisions, read-only diagnostic and outcome integrity |
 | Issue 13–17 | Passed | Pagination, incomplete history, timeout recovery, stale evidence and registry changes and Doctor independence from task outcomes |
@@ -20,17 +21,18 @@ Run `python3 -B -m unittest discover -s validation -v` from the extracted direct
 | Bot 01–09 | Passed | Brainstorming, ordered confirmations, private preview, stale replies, dependent changes and length limits |
 | Bot 10–13 | Passed | Exact body, preservation of owner text, conflicts and compact handoffs |
 | Bot 14–18 | Passed | Explicit requests, separation of Doctor and improvement, command example and rejection of reused approvals |
+| Bot 19–24 | Passed | Preview and template parity, missing and duplicate fields, dependent approvals, legacy input compatibility and word limit |
 | Provider 01–05 | Passed | Standalone operation, selective loading, host and stage permissions, registry drift and conflicting bindings |
 | Provider 06–10 | Passed | Dependency drift, path confinement, denied fallback, empty bindings and private issue preparation |
 | Provider 11–16 | Passed | Required routing, explicit investigation, replay isolation, offline Doctor, invalid scope and standalone profiles |
 
-**88 of 88 passed.** The repository edition uses a fictional demo in place of private project material. SHA256SUMS covers the distributed files except itself. On systems with sha256sum, run `sha256sum -c SHA256SUMS` from the extracted directory.
+**95 of 95 passed.** The repository edition uses a fictional demo in place of private project material. SHA256SUMS covers the distributed files except itself. On systems with sha256sum, run `sha256sum -c SHA256SUMS` from the extracted directory.
 
-Local checks used fixtures, including a temporary Git repository, simulated issue comments and prepared descriptions. No live issue was created, edited or commented on. This version includes reference identifiers for the pinned v2.19 distribution. Verify freshness in the executing host.
+Local checks used fixtures, including a temporary Git repository, simulated issue comments and prepared descriptions. No live issue was created, edited or commented on. This version supports the v2.19 and v2.20 pins. Both sets of reference Git blob IDs were checked against the corresponding AI SDLC Workflow commits. Verify freshness in the executing host.
 
 The draft helper validates the order of supplied events. It cannot authenticate a developer response or itself publish an issue description. Use the authorized agent connector for that action. No agent was configured and no SDLC policy was changed.
 
-Provider tests use synthetic local Markdown. A separate read-only check against the unmodified AI SDLC Workflow v2.19 distribution confirmed that zero installed bindings produce fallback for optional brainstorming and block required investigation. Live marketplace execution and Dot configuration remain unverified.
+Provider tests use synthetic local Markdown. The demo uses AI SDLC Workflow v2.20. Existing v2.19 profiles retain the earlier baseline. Live marketplace execution and Dot configuration remain unverified.
 
 ## Pilot and recovery drills
 

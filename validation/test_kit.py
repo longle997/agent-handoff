@@ -237,5 +237,22 @@ class Tests(unittest.TestCase):
         self.assertNotIn("visual_review", read(self.sheet)["checks"])
         self.call(0, "check", *args)
 
+    def test_29_both_workflow_pins_and_template_presence(self):
+        profile = read(self.profile)
+        demo = profile["workflow"].copy()
+        self.assertEqual(demo["version"], "2.20")
+        for version, pin in (("2.19", "a6b9a08759f0c078ab80db1104859438e8c3d24b"), ("2.20", demo["pin"])):
+            profile["workflow"].update(version=version, pin=pin)
+            write(self.profile, profile)
+            paths = read(ROOT / "validation" / ("runtime-v" + version + ".json"))
+            for name in ["AGENTS.md", "docs/knowledge/README.md", *paths]:
+                path = self.d / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("fixture", encoding="utf-8")
+            args = ["inspect", self.home, "--project-root", self.d, "--runtime-root", self.d]
+            self.call(0, *args)
+        (self.d / ".agents/skills/implement-feature/references/task-templates/spec.md").unlink()
+        self.assertIn("spec.md", self.call(2, *args))
+
 if __name__=="__main__":
     unittest.main()

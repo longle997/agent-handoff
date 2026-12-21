@@ -129,5 +129,75 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.b.apply("confirm",section="plan",revision=result["pending"]["revision"],developer_reply="message-3")
 
+    def example_events(self):
+        sample = (ROOT / "tools/USAGE.md").read_text(encoding="utf-8").split("```jsonl\n")[1].split("```")[0]
+        return [json.loads(line) for line in sample.splitlines()]
+
+    def test_19_preview_matches_issue_and_template(self):
+        b = brief.Brief()
+        for event in self.example_events()[:-1]:
+            response = b.apply(**event)
+            if "private_preview" in response:
+                preview = response["private_preview"]
+                with self.assertRaises(ValueError):
+                    b.prepare("demo/project#new", "")
+        templates = (ROOT / "templates/README.md").read_text(encoding="utf-8")
+        example = templates.split("## Example issue\n")[1].split("```markdown\n")[1].split("\n```")[0]
+        self.assertEqual(preview, example)
+        self.assertEqual(response["confirmed_description"], example)
+        self.assertEqual(b.prepare("demo/project#new", "")["body"],
+                         brief.START + "\n" + example + "\n" + brief.END)
+        copy = templates.split("```markdown\n")[1].split("\n```")[0]
+        labels = lambda value: [line.partition(" — ")[0] for line in value.splitlines()]
+        self.assertEqual(labels(copy), labels(example))
+
+    def test_20_bad_fields_leave_gate_unchanged(self):
+        self.start()
+        values = self.example_events()[2]["fields"]
+        self.b.apply("draft", section="intent", fields=values)
+        for bad in ({}, dict(values, extra="unknown"), dict(values, problem=""),
+                    dict(values, outcome="two\nlines"), dict(values, affected="@owner")):
+            with self.assertRaises(ValueError):
+                self.b.apply("draft", section="intent", fields=bad)
+        self.assertEqual(self.b.pending["revision"], 1)
+        self.assertEqual(self.b.approved, {})
+
+    def test_21_structured_spec_change_reopens_plan(self):
+        events = self.example_events()
+        b = brief.Brief()
+        for event in events[:-1]:
+            b.apply(**event)
+        fields = dict(events[4]["fields"], design="Show an accessible icon.")
+        b.apply("draft", section="spec", fields=fields)
+        self.assertEqual(list(b.approved), ["intent"])
+        self.assertNotIn("plan", b.parts)
+        with self.assertRaises(ValueError):
+            b.apply(**events[5])
+        with self.assertRaises(ValueError):
+            b.prepare("demo/project#new", "")
+
+    def test_22_format_switch_requires_new_intent(self):
+        self.start()
+        self.draft("intent")
+        self.confirm("intent")
+        with self.assertRaises(ValueError):
+            self.b.apply(**self.example_events()[4])
+        self.b.apply(**self.example_events()[2])
+        self.assertFalse(self.b.approved)
+
+    def test_23_structured_limit(self):
+        self.start()
+        values = self.example_events()[2]["fields"]
+        values.update(problem=" ".join(["a"] * 140))
+        with self.assertRaisesRegex(ValueError, "150 words"):
+            self.b.apply("draft", section="intent", fields=values)
+
+    def test_24_duplicate_field_rejected(self):
+        child = subprocess.run([sys.executable, "-B", str(ROOT / "tools/brief.py")],
+                               input='{"action":"idea","text":"one","text":"two"}\n',
+                               capture_output=True, text=True)
+        self.assertEqual(child.returncode, 1)
+        self.assertIn("Duplicate key", child.stdout)
+
 if __name__=="__main__":
     unittest.main()

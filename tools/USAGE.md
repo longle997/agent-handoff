@@ -22,7 +22,7 @@ Replace the two example paths with authorized local roots. The workflow home con
 python3 tools/operate.py inspect ../private-demo --project-root /path/to/project --runtime-root /path/to/workflow-home --skill implement-feature --ui
 ```
 
-This checks readable files only. Verify installation, version and native execution separately. Runtime layout checks support v2.19.
+This checks readable files only. Verify installation, version and native execution separately. Runtime layout checks support AI SDLC Workflow v2.19 and v2.20.
 
 ## Audit one stage
 
@@ -55,7 +55,7 @@ REV=$(git -C "$APP" rev-parse HEAD)
 python3 -B tools/issue_ops.py doctor "$PROFILE" --issue 7 --rev "$REV" --project-root "$APP" --runtime-root "$RUNTIME" --ui
 ```
 
-Add `--resume` to require an existing checkpoint. Doctor uses GET requests and reports JSON. Verify origin, clean checkout, knowledge links and installed runtime. Preserve local work. The v2.19 check compares selected Git blobs, including visual assurance for UI, and records the provider registry digest. Inspect adaptations and the full installation separately.
+Add `--resume` to require an existing checkpoint. Doctor uses GET requests and reports JSON. Verify origin, clean checkout, knowledge links and installed runtime. Preserve local work. Doctor checks selected Git blobs and the provider registry digest. The v2.20 check includes all feature templates. Inspect adaptations and the full installation separately.
 
 Copy the returned context into a private [proof sheet](../templates/health-proof.json). Supply time-zone-aware observations, status and verifiable proof for each [probe](../BOT-SETUP.md#setup-doctor), including the selected provider or approved fallback.
 
@@ -94,19 +94,23 @@ The CLI verifies local identities and supplies guidance to the agent. It never l
 
 Run `python3 -B tools/brief.py` for [intake](../standing-instructions.md#new-ideas). Feed one JSON object per line in the same process. The helper checks order, keeps drafts in memory and cannot authenticate replies or publish.
 
-Example with synthetic reply IDs
+Use the exact field keys below for new drafts. Values are single lines, up to 350 characters each. The 150-word total includes field labels. Use “None” when there is no open question or known material risk. Never invent paths, decisions or successful tests. The helper checks structure. The agent verifies the facts, resolves blockers and gets real approvals.
+
+The following synthetic exchange generates the [example issue](../templates/README.md#example-issue). In this example the developer resolved the time zone question before Spec confirmation.
 
 ```jsonl
 {"action":"idea","text":"Highlight today"}
-{"action":"brainstorm","decision":"Developer chose a short label in the day picker"}
-{"action":"draft","section":"intent","lines":["Help travelers locate today quickly."]}
+{"action":"brainstorm","decision":"Add a localized label without changing selection."}
+{"action":"draft","section":"intent","fields":{"problem":"Travelers scroll to find today on long trips.","outcome":"Spot today immediately without losing the selected day.","affected":"Travelers using the itinerary day picker.","constraints":"Preserve navigation and existing language settings.","questions":"Which time zone defines today?"}}
 {"action":"confirm","section":"intent","revision":1,"developer_reply":"message-01"}
-{"action":"draft","section":"spec","lines":["Mark today in the trip time zone.","Preserve selection."]}
+{"action":"draft","section":"spec","fields":{"concerns":"Use the trip time zone, even when the device differs.","requirements":"Hide the marker outside the trip.","design":"Show a localized label beside today’s date.","acceptance":"At trip midnight the label moves. Selection stays unchanged."}}
 {"action":"confirm","section":"spec","revision":2,"developer_reply":"message-02"}
-{"action":"draft","section":"plan","lines":["Reuse date comparison.","Add the label.","Verify midnight and narrow screens."]}
+{"action":"draft","section":"plan","fields":{"files":"`src/dayPicker.tsx` and `tests/dayPicker.test.tsx`.","order":"Test the boundary → update the picker → inspect the layout.","risks":"Device time could mark the wrong day.","proof":"Test differing time zones and compare narrow and wide layouts."}}
 {"action":"confirm","section":"plan","revision":3,"developer_reply":"message-03"}
 {"action":"prepare","target":"owner/repo#new","existing":""}
 ```
+
+Legacy `lines` events remain supported for existing integrations. To switch formats, restart at Intent and reconfirm dependent drafts. Existing approved issues remain unchanged unless the developer authorizes an update.
 
 Wait for a real reply to each revision. For existing issues use owner/repo#number and the latest body. Review owner-written sections manually. Publish the verified diff through the authorized connector.
 

@@ -32,13 +32,15 @@ Never invoke either adapter from Status, Resume, UI verification, a replay or Se
 
 Keep drafts in this session. Check related work and apply the brainstorming policy before drafting Intent. Brainstorm with the developer, explain a consequential tradeoff, recommend a direction and wait for their input. One exchange can be enough.
 
-| Temporary draft | Show the developer | Wait for |
-| --- | --- | --- |
-| Intent | One sentence about who benefits, the outcome and why. | Confirmation of intent. |
-| Spec | Up to three observable criteria including the important boundary or reference. | Confirmation of the spec. |
-| Plan | Up to three steps including verification. Show the complete [issue preview](templates/README.md#issue-description), repository, title or issue number and any proposed diff. | Confirmation of the plan. Ask about publication in the same turn if needed. |
+Use the [issue template](templates/README.md#issue-description) for each temporary draft. Keep the requester's terms. Link a relevant approved reference instead of copying the design or investigation notes.
 
-Aim for 60–120 words total, with a 150-word helper limit. Split larger tasks with the developer. Keep rejected alternatives and transcripts private.
+| Temporary draft | What the developer reviews | Decision |
+| --- | --- | --- |
+| Intent | The problem, proposed outcome, affected people and systems, constraints and open questions. | Confirm the need and boundaries. |
+| Spec | Address each question first. Describe requirements, design and observable acceptance, including the critical edge case. | Resolve blocking conflicts with the owner before confirming Spec. |
+| Plan | Name verified files, order of work, risks and planned proof. Mark unknown paths explicitly. | Show the assembled preview, exact destination, title and any diff. Confirm the plan and ask about publication together when needed. |
+
+Aim for 60–120 words total including field labels. The helper caps the brief at 150. Split larger tasks with the developer. Use the confirmed issue as input for engineering. Keep technical detail in the workflow's own records. Never present a planned check as a passed result.
 
 Require an explicit reply for the current revision. Reopen a changed section and all subsequent sections. Recheck publication authority if the destination changes. Recover verifiable decisions and ask only for missing ones. Silence, time and access confer no approval.
 
@@ -56,7 +58,7 @@ Reuse valid decisions and preserve required records. Keep one writer, protect un
 
 ## Verify UI
 
-Check for visible effects at intake, on resume and against the final diff. Include shared components, global styles and equivalent controls on other pages. For redesigns identify the approved reference, what must match, what may vary and what must stay unchanged. Use the [AI SDLC Workflow visual assurance procedure](https://github.com/longle997/ai-sdlc-workflow/blob/a6b9a08759f0c078ab80db1104859438e8c3d24b/templates/runtime/.agents/skills/enhance-ui/references/visual-assurance.md) when bound to v2.19.
+Check for visible effects at intake, on resume and against the final diff. Include shared components, global styles and equivalent controls on other pages. For redesigns identify the approved reference, what must match, what may vary and what must stay unchanged. Use the [AI SDLC Workflow visual assurance procedure](https://github.com/longle997/ai-sdlc-workflow/blob/1e0ba3dbc419d7eb490aa2eea35517960b7de436/templates/runtime/.agents/skills/enhance-ui/references/visual-assurance.md) when bound to v2.20.
 
 Require [current evidence](templates/README.md#verification) for three separate outcomes.
 

@@ -1,8 +1,10 @@
-# Agent Handoff · v1.4
+# Agent Handoff · v1.5
 
 Use one GitHub issue to carry an approved idea from a developer conversation to another agent or session. Start with [bot setup](BOT-SETUP.md). Once configured, give the bot [standing instructions](standing-instructions.md) and its private project profile.
 
 **Start without a registry.** Agent Handoff has built-in brainstorming and developer-requested improvement reviews. To add specialist guidance for either activity, [connect the existing marketplace registry](BOT-SETUP.md#optional-marketplace-assistance). The two choices are independent. Setup never downloads or activates a skill automatically.
+
+**Review a feature** in the [short GitHub example](templates/README.md#example-issue). Intent explains the need. Spec records the design decision and observable acceptance. Plan identifies files, sequence, risks and proof. The three confirmations stay separate.
 
 ## Who owns each decision?
 
@@ -54,6 +56,6 @@ flowchart TD
 
 ## 11. Validation and readiness
 
-Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.4.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
+Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.5.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
 
 This kit runs no background service. Keep real profiles, credentials and approval evidence outside this repository.

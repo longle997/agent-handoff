@@ -8,42 +8,58 @@ Copy only the section you need. The [standing instructions](../standing-instruct
 
 ## Issue description
 
+Adapted from [Anthropic’s AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook). Review one section at a time. Spec combines product requirements and design. Carry Intent questions into Spec to show how each was resolved. Keep named blockers out of implementation until resolved. Put detailed engineering evidence in the approved workflow records.
+
 ```markdown
 ## Intent
 
-[One sentence stating the user’s desired outcome and why it matters.]
+- **Problem** — [Who struggles today and why?]
+- **Proposed outcome** — [What observable improvement matters?]
+- **People and systems** — [Who and which product areas?]
+- **Constraints** — [What must stay true or out of scope?]
+- **Open questions** — [What decision is still needed, or none?]
 
 ## Spec
 
-- [Main behavior and observable success condition.]
-- [Important edge case or constraint.]
-- [Optional reference or behavior to preserve.]
+- **Concerns and decisions** — [Resolve each question or flag a conflict, owner and disposition.]
+- **Requirements** — [What happens, including the important edge case?]
+- **Design** — [How does it fit the product and applicable rules?]
+- **Acceptance** — [What observable result proves the behavior?]
 
 ## Plan
 
-1. [Implement the smallest useful change.]
-2. [Integrate it with the affected workflow.]
-3. [Verify the main behavior and important edge case.]
+- **Files that change** — [Verified paths, or explicitly mark unknowns for discovery.]
+- **Order of work** — [Up to three ordered changes.]
+- **Risks** — [Main failure mode and mitigation, or none known.]
+- **Proof** — [Which checks and expected results would demonstrate success?]
 ```
 
 ## Example issue
 
+Fictional itinerary example. The developer chose trip time during Spec review. Replace sample paths with inspected ones for a real task.
+
 ```markdown
 ## Intent
 
-Help travelers find today’s activities quickly without scrolling through the entire itinerary.
+- **Problem** — Travelers scroll to find today on long trips.
+- **Proposed outcome** — Spot today immediately without losing the selected day.
+- **People and systems** — Travelers using the itinerary day picker.
+- **Constraints** — Preserve navigation and existing language settings.
+- **Open questions** — Which time zone defines today?
 
 ## Spec
 
-- Show “Hôm nay” beside today’s date using the trip’s time zone.
-- Hide the label when today falls outside the trip.
-- Preserve the selected day, existing navigation and mobile layout.
+- **Concerns and decisions** — Use the trip time zone, even when the device differs.
+- **Requirements** — Hide the marker outside the trip.
+- **Design** — Show a localized label beside today’s date.
+- **Acceptance** — At trip midnight the label moves. Selection stays unchanged.
 
 ## Plan
 
-1. Reuse the itinerary’s day comparison logic.
-2. Add the label to the existing day picker.
-3. Test midnight boundaries and inspect narrow phone and desktop layouts.
+- **Files that change** — `src/dayPicker.tsx` and `tests/dayPicker.test.tsx`.
+- **Order of work** — Test the boundary → update the picker → inspect the layout.
+- **Risks** — Device time could mark the wrong day.
+- **Proof** — Test differing time zones and compare narrow and wide layouts.
 ```
 
 ## Resume note

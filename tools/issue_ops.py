@@ -9,9 +9,8 @@ import sys
 from pathlib import Path
 from urllib.parse import urlencode
 import providers
-from operate import config, read, require, text, distinct, digest, POLICY, ROOT
+from operate import config, read, require, text, distinct, digest, POLICY, ROOT, WORKFLOW_PINS
 
-PIN = "a6b9a08759f0c078ab80db1104859438e8c3d24b"
 MARK = "<!-- agent-kit:1 "
 PHASES = ["planning","building","blocked","review","delivery","delivered"]
 GITHUB = "https://github.com/"
@@ -273,26 +272,27 @@ def doctor(a,p,fp):
     layout_ok = False
     if a.runtime_root:
         try:
-            require(w["pin"]==PIN and w["version"]=="2.19" and text(w["runtime"]) and
+            version = w["version"]
+            require(w["name"] == "AI SDLC Workflow" and version in WORKFLOW_PINS
+                    and w["pin"] == WORKFLOW_PINS[version] and text(w["runtime"]) and
                     a.runtime_root.resolve()==Path(w["runtime"]).resolve(), "Check runtime profile")
-            baseline=read(ROOT/"validation/runtime-v2.19.json")
+            baseline = read(ROOT/"validation"/f"runtime-v{version}.json")
             drift=[]
-            for f in ["AGENTS.md",".agents/workflow/execution.md",".agents/workflow/governance.md",
-                      ".agents/workflow/project-knowledge.md",".agents/skills/implement-feature/SKILL.md",
-                      ".agents/skills/implement-feature/references/task-record.md"]+(
-                      [".agents/skills/enhance-ui/references/visual-assurance.md"] if a.ui else []):
+            for f in ["AGENTS.md", *baseline]:
+                if "/enhance-ui/" in f and not a.ui:
+                    continue
                 safe(a.runtime_root,f)
                 if f!="AGENTS.md":
                     actual=run(["git","hash-object","--stdin"],(a.runtime_root/f).read_bytes())
                     observed_files[f]=actual
                     if actual!=baseline[f]:
                         drift.append(f)
-            add("runtime-content",not drift,"Compared v2.19 Git blobs. Diverged files "+str(drift),
+            add("runtime-content",not drift,f"Compared v{version} Git blobs. Diverged files "+str(drift),
                 "Inspect differences against the selected distribution and approved adaptations.")
             layout_ok = True
             add("runtime-layout",True,"Expected feature references present at configured home","")
         except (ValueError,OSError):
-            add("runtime-layout",False,"Runtime or configured pin mismatch","Check the installed v2.19 files and actual home.")
+            add("runtime-layout",False,"Runtime or configured pin mismatch","Check the installed workflow version and actual home.")
     else:
         add("runtime-layout",False,"No workflow home supplied","Run in the actual host. Other workflows require manual review.")
     if layout_ok:

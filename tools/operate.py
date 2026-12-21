@@ -10,6 +10,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = "project-profile.yaml"
 POLICY = "approval-policy.yaml"
+WORKFLOW_PINS = {
+    "2.19": "a6b9a08759f0c078ab80db1104859438e8c3d24b",
+    "2.20": "1e0ba3dbc419d7eb490aa2eea35517960b7de436",
+}
 GROUPS = {
     "plan": ["scope", "instructions", "knowledge", "workflow", "requirements"],
     "build": ["workspace", "records", "checks", "plan_approval"],
@@ -152,8 +156,9 @@ def check(args):
         need("knowledge."+k, p["knowledge"][k])
     for k in ["name","source","pin","version","setup","validation","runtime","rules"]:
         need("workflow."+k, p["workflow"][k])
-    if p["workflow"]["name"] == "AI SDLC Workflow" and p["workflow"]["version"] == "2.19":
-        require(p["workflow"]["pin"] == "a6b9a08759f0c078ab80db1104859438e8c3d24b", "Unexpected v2.19 pin")
+    workflow = p["workflow"]
+    if workflow["name"] == "AI SDLC Workflow" and workflow["version"] in WORKFLOW_PINS:
+        require(workflow["pin"] == WORKFLOW_PINS[workflow["version"]], "Unexpected AI SDLC Workflow pin")
     if "records" in keys or "recovery" in keys:
         need("workflow.engineering_files.parent",p["workflow"]["engineering_files"]["parent"])
         if p["workflow"]["engineering_files"]["access"] != "verified":
@@ -209,13 +214,16 @@ def inspect_files(args):
     p, _ = config(args.folder)
     targets = [("project", args.project_root, p["knowledge"][k]) for k in ("entry","index")]
     if args.runtime_root:
-        require(p["workflow"]["name"] == "AI SDLC Workflow" and p["workflow"]["version"] == "2.19",
-                "This optional runtime layout check supports AI SDLC Workflow 2.19 only")
-        require(p["workflow"]["pin"] == "a6b9a08759f0c078ab80db1104859438e8c3d24b", "Unexpected v2.19 pin")
+        workflow = p["workflow"]
+        require(workflow["name"] == "AI SDLC Workflow" and workflow["version"] in WORKFLOW_PINS,
+                "Unsupported AI SDLC Workflow version")
+        require(workflow["pin"] == WORKFLOW_PINS[workflow["version"]], "Unexpected AI SDLC Workflow pin")
         paths = ["AGENTS.md", ".agents/workflow/execution.md", ".agents/workflow/governance.md",
                  ".agents/workflow/project-knowledge.md", ".agents/skills/" + args.skill + "/SKILL.md"]
         if args.skill == "implement-feature":
             paths.append(".agents/skills/implement-feature/references/task-record.md")
+            paths.extend(f for f in read(ROOT/"validation"/f"runtime-v{workflow['version']}.json")
+                         if "/task-templates/" in f)
         if args.ui or args.skill == "enhance-ui":
             paths.append(".agents/skills/enhance-ui/references/visual-assurance.md")
         targets.extend(("runtime", args.runtime_root, rel) for rel in paths)

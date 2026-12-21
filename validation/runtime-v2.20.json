@@ -1,0 +1,13 @@
+{
+  ".agents/skills/enhance-ui/references/visual-assurance.md": "09049159f5336d96aaf58e593ec7ca8fde3708b5",
+  ".agents/workflow/execution.md": "b16edb4d1f54804a4ff7dc813f2a155b5dd01a36",
+  ".agents/skills/implement-feature/references/task-record.md": "6fbd838b6a89591cadcb4390f273b928ceb89e6c",
+  ".agents/workflow/project-knowledge.md": "1326e5dc06eccbf86f10b53300a17d188770a74d",
+  ".agents/skills/implement-feature/SKILL.md": "4e396c5b2668c98e85636e0acf713e2e681d42c4",
+  ".agents/workflow/governance.md": "29f4398d08ad0ab47bffb1f291345d3fec1fd4b7",
+  ".agents/skills/implement-feature/references/task-templates/intent.md": "b3d0867d7f46c89068183ae12589f9b96a338b6e",
+  ".agents/skills/implement-feature/references/task-templates/spec.md": "db60622b207d24f84887a9d167ea3a40e52afd69",
+  ".agents/skills/implement-feature/references/task-templates/plan.md": "570938939813494439a5edd7cc74f4643a8549d3",
+  ".agents/skills/implement-feature/references/task-templates/plan-quick.md": "c1af60f5d3412ec0de408e0bd75fa08db361afe0",
+  ".agents/skills/implement-feature/references/task-templates/state.json": "e059ac1c8e21c9960e806aa42f42040e0e549ba8"
+}

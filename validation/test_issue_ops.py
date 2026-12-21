@@ -147,7 +147,7 @@ class Tests(unittest.TestCase):
         self.p["workflow"]["runtime"]=str(self.folder)
         self.p["workflow"]["engineering_files"]={"parent":"mock","access":"verified"}
         self.p["knowledge"]["snapshot"]=REV
-        paths=op.read(op.ROOT/"validation/runtime-v2.19.json")
+        paths=op.read(op.ROOT/"validation"/f"runtime-v{self.p['workflow']['version']}.json")
         for fn in list(paths)+["AGENTS.md"]:
             path=self.folder/fn
             path.parent.mkdir(parents=True,exist_ok=True)
