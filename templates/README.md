@@ -8,7 +8,7 @@ Use the same brief and resume note in a tracker, approved Markdown task file or 
 
 ## Issue description
 
-Adapted from [Anthropic’s AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook). Review one section at a time. Spec combines product requirements and design. Carry Intent questions into Spec to show how each was resolved. Keep named blockers out of implementation until resolved. Put detailed engineering evidence in the approved workflow records.
+Adapted from [Anthropic’s AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook). Review one section at a time. Spec owns the acceptance criteria (ACs). Give each independent outcome a stable ID. Include the primary journey, material edge cases and visible UI behavior where relevant. Use as many rows as needed. Reference each ID in Plan and verification. Carry Intent questions into Spec to show how each was resolved. Keep named blockers out of implementation until resolved. Put detailed engineering evidence in the approved workflow records.
 
 ```markdown
 ## Intent
@@ -24,14 +24,21 @@ Adapted from [Anthropic’s AI-native SDLC playbook](https://claude.com/resource
 - **Concerns and decisions** — [Resolve each question or flag a conflict, owner and disposition.]
 - **Requirements** — [What happens, including the important edge case?]
 - **Design** — [How does it fit the product and applicable rules?]
-- **Acceptance** — [What observable result proves the behavior?]
+
+### Acceptance criteria
+
+| ID | When | Observable result |
+| --- | --- | --- |
+| AC-01 | [Starting condition and action] | [What the user or system can observe] |
+| AC-02 | [Relevant boundary or failure case] | [Expected handling or preserved behavior] |
+| AC-03 | [Relevant visual state and viewport, if applicable] | [Measurable layout or interaction outcome] |
 
 ## Plan
 
 - **Files that change** — [Verified paths, or explicitly mark unknowns for discovery.]
 - **Order of work** — [Up to three ordered changes.]
 - **Risks** — [Main failure mode and mitigation, or none known.]
-- **Proof** — [Which checks and expected results would demonstrate success?]
+- **Proof** — AC-01 [Journey check] · AC-02 [Boundary check] · AC-03 [Rendered comparison]
 ```
 
 ## Example issue
@@ -41,33 +48,40 @@ Fictional itinerary example. The developer chose trip time during Spec review. R
 ```markdown
 ## Intent
 
-- **Problem** — Travelers scroll to find today on long trips.
-- **Proposed outcome** — Spot today immediately without losing the selected day.
-- **People and systems** — Travelers using the itinerary day picker.
-- **Constraints** — Preserve navigation and existing language settings.
-- **Open questions** — Which time zone defines today?
+- **Problem** — Travelers lose track of today’s itinerary.
+- **Proposed outcome** — Identify today at a glance.
+- **People and systems** — Itinerary users.
+- **Constraints** — Preserve selection and language.
+- **Open questions** — Which time zone applies?
 
 ## Spec
 
-- **Concerns and decisions** — Use the trip time zone, even when the device differs.
-- **Requirements** — Hide the marker outside the trip.
-- **Design** — Show a localized label beside today’s date.
-- **Acceptance** — At trip midnight the label moves. Selection stays unchanged.
+- **Concerns and decisions** — Use the trip’s time zone.
+- **Requirements** — Mark only today.
+- **Design** — Localized day label.
+
+### Acceptance criteria
+
+| ID | When | Observable result |
+| --- | --- | --- |
+| AC-01 | Midnight between two trip days | The marker advances without changing selection. |
+| AC-02 | Before or after the trip | No marker appears. |
+| AC-03 | At 390px and 1280px widths | Labels fit without clipping or overlap. |
 
 ## Plan
 
 - **Files that change** — `src/dayPicker.tsx` and `tests/dayPicker.test.tsx`.
-- **Order of work** — Test the boundary → update the picker → inspect the layout.
-- **Risks** — Device time could mark the wrong day.
-- **Proof** — Test differing time zones and compare narrow and wide layouts.
+- **Order of work** — Test boundaries, implement, inspect.
+- **Risks** — Device time differs.
+- **Proof** — AC-01 Simulate midnight across zones. · AC-02 Test both boundaries. · AC-03 Compare screenshots.
 ```
 
 ## Resume note
 
 ```markdown
-**Done** — Day label works on desktop.
+**Done** — AC-01 and AC-02 passed. AC-03 verified at 1280px.
 
-**Next** — Check mobile layout and midnight in the trip time zone.
+**Next** — Check AC-03 for clipping and overlap at 390px.
 
 **Blocked** — [Optional blocker or one evidence link. Omit if unnecessary.]
 ```
@@ -75,11 +89,13 @@ Fictional itinerary example. The developer chose trip time during Spec review. R
 ## Verification
 
 ```markdown
-Task • approved plan revision • tested revision/diff • reviewer • date
+Task • approved Spec and Plan revisions • tested revision/diff • reviewer • date
 
-| Criterion | Surface, state and viewport | Expected | Observed | Test or before/after links | Result | Repair and recheck |
+| AC ID | Surface, state and viewport | Expected | Observed | Test or before/after links | Result | Repair and recheck |
 | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | UNVERIFIED | |
+| AC-01 | | | | | UNVERIFIED | |
+
+Record each confirmed AC by ID. Repeat a row for each required state or viewport. Missing proof leaves that criterion unverified.
 
 For UI changes summarize function, visual fit and consistency independently. List all affected, comparison-only and excluded surfaces. Record the reviewer’s actual findings and required owner acceptance. Identify any untested cases explicitly. Attach this evidence to the workflow’s existing review record where permitted.
 ```

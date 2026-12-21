@@ -37,8 +37,12 @@ Use the [brief template](templates/README.md#issue-description) for each tempora
 | Temporary draft | What the developer reviews | Decision |
 | --- | --- | --- |
 | Intent | The problem, proposed outcome, affected people and systems, constraints and open questions. | Confirm the need and boundaries. |
-| Spec | Address each question first. Describe requirements, design and observable acceptance, including the critical edge case. | Resolve blocking conflicts with the owner before confirming Spec. |
-| Plan | Name verified files, order of work, risks and planned proof. Mark unknown paths explicitly. | Show the assembled preview, exact destination, title and any diff. Confirm the plan and ask about publication together when needed. |
+| Spec | Address each question first. Describe requirements and design. Include the acceptance criteria (ACs) below. | Review each AC with the developer as part of Spec confirmation. Resolve blocking conflicts first. |
+| Plan | Name verified files, order of work, risks and a planned check for each AC ID. Mark unknown paths explicitly. | Show the assembled preview, exact destination, title and any diff. Confirm the plan and ask about publication together when needed. |
+
+In **Spec**, include an **Acceptance criteria** table with ID, When and Observable result. Start at `AC-01`. Give each outcome a condition or action and a result a reviewer can verify. Cover the main path and relevant edge cases. For visible changes include the affected states, screen sizes and what must fit or stay consistent. Replace vague goals such as “looks good” with observable expectations. Omit irrelevant cases.
+
+Keep one authoritative list in Spec. Reference the same IDs in Plan, engineering records, evidence and unfinished handoffs. Preserve unchanged IDs across edits. A changed AC reopens Spec and Plan approval and invalidates affected evidence. Keep the three existing confirmations.
 
 Aim for 60–120 words total including field labels. The helper caps the brief at 150. Split larger tasks with the developer. Use the confirmed brief as input for engineering. Keep technical detail in the workflow's own records. Never present a planned check as a passed result.
 
@@ -60,7 +64,7 @@ For every externally tracked task, run these checks **without waiting for a remi
 | --- | --- |
 | New task or authorized resume | After confirming the task, owner and authority to work, immediately before implementation, set **In progress**. Re-read the task and verify it. Skip the write if already active. Brainstorming, creating a backlog item, Status and Doctor leave it unchanged. |
 | Blocked, paused or awaiting review | Keep the task unfinished. Use the approved intermediate state if configured. Record the blocker and next action under the checkpoint policy. Resume only after reconciling owner decisions. |
-| Verified finish | Check acceptance, tests, required visual evidence, review and the actual delivery receipt. Submit any authorized final checkpoint that requires an open task first. Set **Done**, clear the mapped active label and close as completed only when included in the grant. Re-read every mapped field, including after automatic closure. |
+| Verified finish | Verify every approved AC against current evidence, required tests, visual checks, review and the actual delivery receipt. An unresolved AC blocks Done. Submit any authorized final checkpoint that requires an open task first. Set **Done**, clear the mapped active label and close as completed only when included in the grant. Re-read every mapped field, including after automatic closure. |
 
 Never reopen, reclaim another writer’s work or override a conflicting decision. Preserve unrelated labels and fields. If a merge already completed the issue, perform only the authorized cleanup that remains. Never count a cancelled or duplicate issue as delivered.
 
@@ -70,7 +74,7 @@ If the mapping, permission or readback is missing, report **UNSYNCED** with the 
 
 Apply the [start check](#task-status-updates) before editing. Pass the confirmed brief, knowledge, scope, revision, permissions and expected evidence to the [selected engineering workflow](BOT-SETUP.md#workflow-and-marketplace-skills). It selects the procedure, gates, records and approved marketplace skills or permitted fallback. Leave specialist methods there. Report the actual route and limits. If only references are available, identify pending work and arrange an authorized executor. Never install or update skills during development.
 
-Reuse valid decisions and preserve required records. Keep one writer, protect unrelated edits and review delegated results. Match each criterion to evidence, marking passed, failed, unverified or inapplicable with reasons. Follow the selected workflow’s correction, independent review and acceptance gates. Refresh affected knowledge when authorized. Verify delivery at the destination. Run the [finish check](#task-status-updates). Include the verified tracker state or remaining gap in the final response.
+Reuse valid decisions and preserve required records. Keep one writer, protect unrelated edits and review delegated results. Record the expected and observed results and evidence for each AC ID. Flag failures, blockers and missing proof. Resolve changes of scope with the developer before removing a criterion. Follow the selected workflow’s correction, independent review and acceptance gates. Refresh affected knowledge when authorized. Verify delivery at the destination. Run the [finish check](#task-status-updates). Include the verified tracker state or remaining gap in the final response.
 
 ## Verify UI
 
@@ -94,7 +98,7 @@ Read the full task, later decisions, linked changes and engineering evidence. Tr
 
 Keep progress in the selected task record. Preserve separate engineering records when required by the project. In conversation mode summarize the last decision and next step in chat. A new session needs the developer’s handoff and independent reconciliation. Never duplicate a task journal in the bot's project folder.
 
-**Pause, transfer, blocker or delivery** — When the next action changes, use [Done and Next](templates/README.md#resume-note). Mention pending visual checks. Verify the [tracker policy](BOT-SETUP.md#tracker-policy), actor, phase, text, target, revision and latest activity. Append once and verify the receipt. If blocked, show the exact **UNSYNCED** draft in chat and explain the recovery gap.
+**Pause, transfer, blocker or delivery** — When the next action changes, use [Done and Next](templates/README.md#resume-note). Mention unfinished AC IDs and pending visual checks. Verify the [tracker policy](BOT-SETUP.md#tracker-policy), actor, phase, text, target, revision and latest activity. Append once and verify the receipt. If blocked, show the exact **UNSYNCED** draft in chat and explain the recovery gap.
 
 **Continue** — Run the [status check](#status), then follow these steps.
 

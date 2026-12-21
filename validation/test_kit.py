@@ -254,5 +254,25 @@ class Tests(unittest.TestCase):
         (self.d / ".agents/skills/implement-feature/references/task-templates/spec.md").unlink()
         self.assertIn("spec.md", self.call(2, *args))
 
+    def test_30_evidence_by_ac(self):
+        sample = (ROOT / "templates/README.md").read_text(encoding="utf-8").split("## Example issue\n")[1]
+        brief_path = self.d / "approved.md"
+        body = sample.split("```markdown\n")[1].split("\n```")[0]
+        brief_path.write_text(body, encoding="utf-8")
+        args = self.fill("finish", "--brief", brief_path, "--ui")
+        sheet = read(self.sheet)
+        self.assertIn("visual_fit", sheet["checks"])
+        self.assertIn("status_completed", sheet["checks"])
+        self.assertEqual([k for k in sheet["checks"] if k.startswith("AC-")], ["AC-01", "AC-02", "AC-03"])
+        self.call(0, "check", *args)
+        sheet["checks"]["AC-03"]["status"] = "UNVERIFIED"
+        write(self.sheet, sheet)
+        self.assertIn("AC-03", self.call(2, "check", *args))
+        del sheet["checks"]["AC-03"]
+        write(self.sheet, sheet)
+        self.call(1, "check", *args)
+        brief_path.write_text(body.replace("390px", "375px"), encoding="utf-8")
+        self.assertIn("Context changed", self.call(1, "check", *args))
+
 if __name__=="__main__":
     unittest.main()

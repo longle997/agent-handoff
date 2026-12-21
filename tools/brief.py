@@ -6,6 +6,7 @@ import re
 import sys
 from pathlib import Path
 
+import acceptance
 import providers
 import integrations as links
 from operate import config, distinct
@@ -32,27 +33,44 @@ def clean(s):
          "Omit mentions, local paths and hidden markers.")
     return s
 
-def draft_rows(section, data):
+def draft_rows(section, data, ids, legacy):
     if "fields" in data:
         values = data["fields"]
         labels = FIELDS[section]
         need("lines" not in data and isinstance(values, dict) and values.keys() == labels.keys(),
              "Supply exactly these fields for " + section + ": " + ", ".join(labels))
-        return [f"**{label}** — {clean(values[key])}" for key, label in labels.items()]
-    # Keep legacy JSONL sessions readable without changing already confirmed text.
+        rows = []
+        for key, label in labels.items():
+            value = values[key]
+            if key == "acceptance" and not (legacy and isinstance(value, str)):
+                criteria, ids = acceptance.table(value, clean)
+                rows.extend(criteria)
+            elif key == "proof" and ids:
+                rows.append(f"**{label}** — {acceptance.proof(value, ids, clean)}")
+            else:
+                rows.append(f"**{label}** — {clean(value)}")
+        return rows, ids
+    need(legacy, "Use named fields with acceptance criteria. Reserve --legacy for old sessions.")
     rows = data.get("lines")
     need(isinstance(rows, list) and 1 <= len(rows) <= (1 if section == "intent" else 3),
          "Use named fields or the legacy line format.")
-    return [clean(row) for row in rows]
+    return [clean(row) for row in rows], ()
 
 
 def assemble(parts, structured=False):
     lines = []
     for k in ORDER:
         rows = parts[k]
-        lines.append("## "+k.title()+"\n\n"+("\n".join(
-            ("- " if structured or k=="spec" else "" if k=="intent" else f"{i}. ")+row
-            for i,row in enumerate(rows,1))))
+        body = []
+        for i, row in enumerate(rows, 1):
+            if structured and k == "spec" and row == acceptance.TITLE:
+                body.extend(["", row, ""])
+            elif structured and k == "spec" and row.startswith("|"):
+                body.append(row)
+            else:
+                prefix = "- " if structured or k == "spec" else "" if k == "intent" else f"{i}. "
+                body.append(prefix + row)
+        lines.append("## " + k.title() + "\n\n" + "\n".join(body))
     return "\n\n".join(lines)
 
 def compose(existing, brief):
@@ -71,12 +89,14 @@ def compose(existing, brief):
              "Markers must be on separate lines.")
         outside=before+"\n"+after
         result=before+block+after
-    need(not re.search(r"(?im)^\s*(?:#{1,6}\s+|\*\*)(intent|spec(?:ification)?|plan)\b",outside),
+    need(not re.search(r"(?im)^\s*(?:#{1,6}\s+|\*\*)(intent|spec(?:ification)?|plan|acceptance criteria|ACs?)\b",outside),
          "Owner-authored sections exist. Prepare a scoped diff for review instead of duplicating them.")
     return result
 
 class Brief:
-    def __init__(self, profile=None, args=None):
+    def __init__(self, profile=None, args=None, *, legacy=False):
+        self.legacy = legacy
+        self.ac_ids = ()
         self.profile = profile
         self.args = args
         self.idea=None
@@ -103,6 +123,7 @@ class Brief:
             decision=clean(data.get("decision"))
             if decision!=self.decision:
                 self.parts.clear()
+                self.ac_ids = ()
                 self.approved.clear()
                 self.pending=None
             self.decision=decision
@@ -115,12 +136,13 @@ class Brief:
             structured = "fields" in data
             need(idx == 0 or structured == self.structured,
                  "Use the same format throughout, or redraft Intent to change format.")
-            rows = draft_rows(k, data)
+            rows, ids = draft_rows(k, data, self.ac_ids if k == "plan" else (), self.legacy)
             candidate = {**self.parts, k: rows}
-            # Count the labels and content, excluding the generated dash separator.
-            words = sum(len(line.split()) - int(structured)
-                        for name in ORDER[:idx+1] for line in candidate[name])
+            # Count field labels, AC IDs and content without generated Markdown separators.
+            words = sum(1 for name in ORDER[:idx+1] for line in candidate[name]
+                        for word in line.split() if word not in {"—", "·", "|", "---", "###"})
             need(words <= 150, "Condense to 150 words across all three sections.")
+            self.ac_ids = ids
             self.structured = structured
             for key in ORDER[idx:]:
                 self.parts.pop(key,None)
@@ -163,6 +185,7 @@ class Brief:
 if __name__=="__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--profile", type=Path, help="Private project profile directory")
+    cli.add_argument("--legacy", action="store_true", help="Replay pre-v1.8 briefs in their original format")
     providers.options(cli)
     args = cli.parse_args()
     if args.assist and not args.profile:
@@ -171,7 +194,7 @@ if __name__=="__main__":
         profile = config(args.profile)[0] if args.profile else None
     except (OSError, ValueError, TypeError, KeyError):
         cli.error("Check the private profile and policy")
-    session = Brief(profile, args)
+    session = Brief(profile, args, legacy=args.legacy)
     for line in sys.stdin:
         try:
             request=json.loads(line, object_pairs_hook=distinct)

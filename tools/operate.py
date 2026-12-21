@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import acceptance
 import integrations as links
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -157,6 +158,12 @@ def check(args):
         keys.append("files")
     if args.stage in ("resume","unattended"):
         keys.append("issue_checkpoint" if mode == links.NATIVE else "task_checkpoint")
+    if args.brief:
+        body = sys.stdin.read() if str(args.brief) == "-" else args.brief.read_text(encoding="utf-8")
+        ids = acceptance.from_brief(body)
+        ctx["approved_brief"] = digest(body.encode())
+        if args.stage in ("review", "deliver", "finish"):
+            keys.extend(ids)
     ctx.update(stage=args.stage, required=keys)
     if args.command == "audit":
         report = {"context":ctx, "checks":{k:{"status":"UNVERIFIED","evidence":"","next":""} for k in keys}}
@@ -285,6 +292,7 @@ def main():
         cmd.add_argument("--rev",required=True)
         if name in ["audit","check"]:
             cmd.add_argument("--stage",choices=list(GROUPS),required=True)
+            cmd.add_argument("--brief", type=Path, help="Approved Markdown brief, or - for stdin")
             cmd.add_argument("--changed", nargs="+", default=[], metavar="PATH",
                              help="Include UI checks for likely visual files in the supplied diff")
             for flag in ["ui","design","tracker","notify","files"]:

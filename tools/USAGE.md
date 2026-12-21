@@ -123,6 +123,8 @@ python3 tools/operate.py check ../private-demo ../private-demo/issue7-plan.json 
 
 Audit creates a blank sheet. Check should return 2 until populated. Include dated evidence for PASS or a gap and next action otherwise. Keep context unchanged and repeat arguments. Create a fresh sheet for changed scope, revision or stage.
 
+For a v1.8 feature brief, add `--brief /private/approved.md` to both commands, or use `--brief -` to pipe the same approved Markdown without saving a second copy. Use the confirmed description with the original Spec table, excluding progress notes. At review, delivery and finish the sheet includes one required evidence row per AC. Reusing a sheet after changing the brief fails. Omit this option for work without a structured brief. For a host-managed tracker that changes Markdown, verify the same IDs directly in its native format.
+
 See [stage and scope options](../BOT-SETUP.md#stage-checks). Optionally supply `--changed app/Header.tsx styles/main.css` on both commands. Likely UI paths add visual checks. Only supplied filenames are inspected. Use `--ui` for other visible changes, including data-driven layout changes.
 
 | Exit | Meaning |
@@ -182,23 +184,25 @@ The CLI verifies local identities and supplies guidance to the agent. It never l
 
 Run `python3 -B tools/brief.py --profile "$PROFILE"` for [intake](../standing-instructions.md#new-ideas). Feed one JSON object per line in the same process. The helper checks order, keeps drafts in memory and cannot authenticate replies or publish.
 
-Use the exact field keys below for new drafts. Values are single lines, up to 350 characters each. The 150-word total includes field labels. Use “None” when there is no open question or known material risk. Never invent paths, decisions or successful tests. The helper checks structure. The agent verifies the facts, resolves blockers and gets real approvals.
+Use the exact field keys below for new drafts. Each text value occupies one line of up to 350 characters. The 150-word total includes field labels. Use “None” when there is no open question or known material risk. Never invent paths, decisions or successful tests. The helper checks structure. The agent verifies the facts, resolves blockers and gets real approvals.
+
+In Spec, `acceptance` is a nonempty list. Give each criterion a stable ID such as `AC-01`, a `when` condition or action and an observable `result`. In Plan, `proof` maps those same IDs to planned checks. Missing, duplicated or extra IDs require correction. Keep IDs on unchanged criteria when revising the Spec. The helper checks structure and coverage. The developer reviews whether the examples are meaningful and complete.
 
 The following synthetic exchange generates the [example issue](../templates/README.md#example-issue). In this example the developer resolved the time zone question before Spec confirmation.
 
 ```jsonl
 {"action":"idea","text":"Highlight today"}
 {"action":"brainstorm","decision":"Add a localized label without changing selection."}
-{"action":"draft","section":"intent","fields":{"problem":"Travelers scroll to find today on long trips.","outcome":"Spot today immediately without losing the selected day.","affected":"Travelers using the itinerary day picker.","constraints":"Preserve navigation and existing language settings.","questions":"Which time zone defines today?"}}
+{"action":"draft","section":"intent","fields":{"problem":"Travelers lose track of today’s itinerary.","outcome":"Identify today at a glance.","affected":"Itinerary users.","constraints":"Preserve selection and language.","questions":"Which time zone applies?"}}
 {"action":"confirm","section":"intent","revision":1,"developer_reply":"message-01"}
-{"action":"draft","section":"spec","fields":{"concerns":"Use the trip time zone, even when the device differs.","requirements":"Hide the marker outside the trip.","design":"Show a localized label beside today’s date.","acceptance":"At trip midnight the label moves. Selection stays unchanged."}}
+{"action":"draft","section":"spec","fields":{"concerns":"Use the trip’s time zone.","requirements":"Mark only today.","design":"Localized day label.","acceptance":[{"id":"AC-01","when":"Midnight between two trip days","result":"The marker advances without changing selection."},{"id":"AC-02","when":"Before or after the trip","result":"No marker appears."},{"id":"AC-03","when":"At 390px and 1280px widths","result":"Labels fit without clipping or overlap."}]}}
 {"action":"confirm","section":"spec","revision":2,"developer_reply":"message-02"}
-{"action":"draft","section":"plan","fields":{"files":"`src/dayPicker.tsx` and `tests/dayPicker.test.tsx`.","order":"Test the boundary → update the picker → inspect the layout.","risks":"Device time could mark the wrong day.","proof":"Test differing time zones and compare narrow and wide layouts."}}
+{"action":"draft","section":"plan","fields":{"files":"`src/dayPicker.tsx` and `tests/dayPicker.test.tsx`.","order":"Test boundaries, implement, inspect.","risks":"Device time differs.","proof":{"AC-01":"Simulate midnight across zones.","AC-02":"Test both boundaries.","AC-03":"Compare screenshots."}}}
 {"action":"confirm","section":"plan","revision":3,"developer_reply":"message-03"}
 {"action":"prepare","target":"example/travel-demo#new","existing":""}
 ```
 
-Legacy `lines` events remain supported for existing integrations. To switch formats, restart at Intent and reconfirm dependent drafts. Existing approved issues remain unchanged unless the developer authorizes an update.
+For replay of pre-v1.8 input only, add `--legacy` to accept the original `lines` events or single-string acceptance and proof fields. Use named fields and explicit ACs for new work. For an active legacy task, preserve its decisions and obtain approval for any material additions before changing the brief. Existing approved issues remain unchanged unless the developer authorizes an update.
 
 Wait for a real reply to each revision. For existing GitHub issues use owner/repo#number and the latest body. Review owner-written sections manually. Publish the verified diff through the authorized connector.
 

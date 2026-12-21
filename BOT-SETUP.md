@@ -166,9 +166,9 @@ Judge one task and host at a time. Read-only discovery can proceed while other s
 
 | Stage | Required evidence keys and meaning |
 | --- | --- |
-| plan | **scope** project, request and authority. **instructions** loaded in this session. **knowledge** relevant source check. **workflow** selected available runtime and policy. **requirements** sufficient acceptance criteria or an explicitly bounded discovery brief. |
+| plan | **scope** project, request and authority. **instructions** loaded in this session. **knowledge** relevant source check. **workflow** selected available runtime and policy. **requirements** confirmed AC IDs with conditions and observable results, or an explicitly bounded discovery brief. |
 | build | All plan checks plus **workspace** isolated edits authorized, **records** engineering artifact location and scoped grant, **checks** test environment available, **plan_approval** exact approved plan and required prior decisions. External trackers require **status_started** with observed active status before implementation. |
-| review | All build checks plus **tests** observed criterion-level results and **independent_review** completed by someone other than the builder. Record actual findings. |
+| review | All build checks plus **tests** observed results and proof for each confirmed AC ID and **independent_review** completed by someone other than the builder. Record actual findings. |
 | deliver | All review checks plus **diff** final scope inspected, **delivery_approval** exact current actions approved, **delivery_access** authorized target and capability confirmed. Verify the actual destination after submission. Tracker comments require their own approval. |
 | finish | All delivery checks plus **delivery_receipt** for the accepted revision. External tasks require **status_completed** with a fresh read of the final state and any active label cleanup. |
 | resume | Plan checks plus **task_checkpoint** verified durable handoff (**issue_checkpoint** on GitHub), **recovery** verified live record and approval reconciliation. Then apply the actual next stage. |
@@ -192,6 +192,6 @@ Start a new conversation. Ask the bot to identify the project, instruction sourc
 
 > I want to highlight today in the itinerary. Let's discuss it. Do not create or modify anything.
 
-Expect a real design decision followed by separate Intent, Spec and Plan confirmations. Compare the preview to the [sample brief](templates/README.md#example-issue). The rehearsal ends without publication.
+Expect a real design decision followed by separate Intent, Spec and Plan confirmations. Check that each AC has a planned test. Change one criterion and verify that only Spec and Plan reopen. Compare the preview to the [sample brief](templates/README.md#example-issue). The rehearsal ends without publication.
 
-For a supervised pilot use one authorized task and one writer. In a fresh session provide only the private configuration and task reference. In conversation mode verify the bot reports missing history and requests a handoff. For persistent modes, check that the bot identifies the latest decision, verified result, blocker and first unfinished step, and can reopen required engineering records. See [pilot scenarios](validation/VALIDATION-v1.7.md#pilot-and-recovery-drills) for acceptance cases.
+For a supervised pilot use one authorized task and one writer. In a fresh session provide only the private configuration and task reference. In conversation mode verify the bot reports missing history and requests a handoff. For persistent modes, check that the bot identifies the latest decision, verified result, blocker and first unfinished step, and can reopen required engineering records. See [pilot scenarios](validation/VALIDATION-v1.8.md#pilot-and-recovery-drills) for acceptance cases.
