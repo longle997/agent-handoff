@@ -75,6 +75,36 @@
       "status": "UNVERIFIED",
       "observed": "",
       "proof": ""
+    },
+    "automation-policy": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "single-writer": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "event-deduplication": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "stop-controls": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "pilot": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "persistence": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
     }
   }
 }

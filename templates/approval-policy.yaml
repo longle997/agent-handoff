@@ -14,5 +14,8 @@
   "production": false,
   "scheduled_runs": false,
   "external_notifications": "verified scoped authorization only",
-  "issue_description": "confirm the exact target, title and final text with plan approval, subject to effective permissions"
+  "issue_description": "confirm the exact target, title and final text with plan approval, subject to effective permissions",
+  "automation": {
+    "mode": "interactive"
+  }
 }

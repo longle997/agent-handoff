@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import quote, urlencode
 import providers
 import integrations as links
-from operate import config, read, require, text, distinct, digest, POLICY, ROOT, WORKFLOW_PINS, resource_limits, source_graph_check, GRAPH_PROBES
+from operate import automation, automation_gaps, AUTO_PROBES, config, read, require, text, distinct, digest, POLICY, ROOT, WORKFLOW_PINS, resource_limits, source_graph_check, GRAPH_PROBES
 
 MARK = "<!-- agent-kit:1 "
 PHASES = ["planning","building","blocked","review","delivery","delivered"]
@@ -447,6 +447,12 @@ def doctor(a,p,fp):
     needed.append("host-execution")
     if any(v is not None for v in resource_limits(p).values()):
         needed.append("resource-budget")
+    rules = automation(a.folder)
+    if rules.get("mode") == "autonomous":
+        gaps = automation_gaps(p, rules)
+        add("autonomous-configuration", not gaps, ", ".join(gaps) or "Configured",
+            "Reconcile policy, profile and status mapping.")
+        needed.extend(key for key in AUTO_PROBES if key not in needed)
     graph_mode = source_graph_check(p)
     if graph_mode != "unconfigured":
         needed.extend(GRAPH_PROBES)

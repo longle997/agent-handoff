@@ -38,7 +38,7 @@ Choose **required** for a capability needed for every task, **task-dependent** w
 
 For a text-only host, append a private summary like this fictional example to the standing instructions and supply the approved policy separately.
 
-> Coordinate example/travel-demo on main in supervised mode. Start at AGENTS.md and follow docs/knowledge/README.md. Use the v2.23 pin from the demo profile. Verify the actual workflow home and provider bindings before engineering. Preserve the current language. Use GitHub Issues for continuity and chat for decisions. Keep tracker comments delivery-only under the approved policy.
+> Coordinate example/travel-demo on main in supervised mode. Start at AGENTS.md and follow docs/knowledge/README.md. Use the v2.24 pin from the demo profile. Verify the actual workflow home and provider bindings before engineering. Preserve the current language. Use GitHub Issues for continuity and chat for decisions. Keep tracker comments delivery-only under the approved policy.
 
 ## Project knowledge
 
@@ -54,22 +54,22 @@ Use the engineering workflow selected by the project. When the project has no se
 
 For an external workflow, read its approved setup guide, installed entry point and governance. Reuse a verified installation. If missing, incompatible or incomplete, propose the exact [setup actions](templates/README.md#setup-manifest) under its approval process. Validate in the actual host after approved changes. Keep setup separate from daily work.
 
-### AI SDLC Workflow v2.23 example
+### AI SDLC Workflow v2.24 example
 
-The demo pins [v2.23](https://github.com/longle997/ai-sdlc-workflow/tree/73d1b1e7efa453086aeffb0166c46315ee44ddd8). Existing v2.19/v2.20/v2.21/v2.22 profiles retain their original pins for reconciliation; v2.21 is superseded by v2.22+ for new setup. Upgrading or changing an active task’s workflow pin requires separate approval and verification. Other workflows use their own contracts.
+The demo pins [v2.24](https://github.com/longle997/ai-sdlc-workflow/tree/59e53adbda009a52bbadb6afe9e24fe86e22ba7a). Existing v2.19/v2.20/v2.21/v2.22/v2.23 profiles retain their original pins for reconciliation; v2.21 is superseded by v2.22+ for new setup. Upgrading or changing an active task’s workflow pin requires separate approval and verification. Other workflows use their own contracts.
 
 | Question | Authoritative source |
 | --- | --- |
-| What can be installed? | The [coordinator](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/coordinator.md) and approved Stop 0 manifest. Validate using the distribution's setup/validation.md. |
+| What can be installed? | The [coordinator](https://github.com/longle997/ai-sdlc-workflow/blob/59e53adbda009a52bbadb6afe9e24fe86e22ba7a/coordinator.md) and approved Stop 0 manifest. Validate using the distribution's setup/validation.md. |
 | What runs today? | The installed workflow home's AGENTS.md, project instructions, .agents/skills/&lt;workflow&gt;/SKILL.md and referenced rules. Distribution templates alone prove only reference access. |
-| Which skill performs the work? | The installed .agents/providers.json and [provider contract](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/templates/runtime/.agents/workflow/providers.md). Resolve by capability, host, root and stage. |
-| Which decisions and files are required? | [Governance](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/templates/runtime/.agents/workflow/governance.md) and [feature records](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/templates/runtime/.agents/skills/implement-feature/references/task-record.md). Stop 1 covers implementation, Stop 2 delivery and Stop 3 the exact tracker update. |
+| Which skill performs the work? | The installed .agents/providers.json and [provider contract](https://github.com/longle997/ai-sdlc-workflow/blob/59e53adbda009a52bbadb6afe9e24fe86e22ba7a/templates/runtime/.agents/workflow/providers.md). Resolve by capability, host, root and stage. |
+| Which decisions and files are required? | [Governance](https://github.com/longle997/ai-sdlc-workflow/blob/59e53adbda009a52bbadb6afe9e24fe86e22ba7a/templates/runtime/.agents/workflow/governance.md) and [feature records](https://github.com/longle997/ai-sdlc-workflow/blob/59e53adbda009a52bbadb6afe9e24fe86e22ba7a/templates/runtime/.agents/skills/implement-feature/references/task-record.md). Stop 1 covers implementation, Stop 2 delivery and Stop 3 the exact tracker update. |
 
-The [distribution registry](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/templates/runtime/.agents/providers.json) ships with candidates and zero active bindings. For a sample task, check that the installed workflow can select a READY, approved and accessible binding with verified revision, dependencies and adapter. Distinguish native execution, use of approved local instructions and an allowed SDLC fallback. If a required provider is missing, block that stage. Acquisition and updates belong to approved setup or explicit maintenance.
+The [distribution registry](https://github.com/longle997/ai-sdlc-workflow/blob/59e53adbda009a52bbadb6afe9e24fe86e22ba7a/templates/runtime/.agents/providers.json) ships with candidates and zero active bindings. For a sample task, check that the installed workflow can select a READY, approved and accessible binding with verified revision, dependencies and adapter. Distinguish native execution, use of approved local instructions and an allowed SDLC fallback. If a required provider is missing, block that stage. Acquisition and updates belong to approved setup or explicit maintenance.
 
 For example, standalone UI work follows the installed enhance-ui workflow. A feature with UI follows implement-feature and its visual gates. The selected providers supply specialist methods. Keep provider names, installation details and specialist checklists out of the bot prompt.
 
-For v2.20–v2.23, Quick and Standard feature records include plan.md and state.json. Extended adds intent.md and spec.md. Preserve required approvals, record identities and access to those files in the workflow home. The [short task brief](templates/README.md#issue-description) is the shared product decision. Reuse those decisions when preparing the [engineering records](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/templates/runtime/.agents/skills/implement-feature/references/task-record.md#human-readable-review). Preserve existing approvals and file layouts on resume.
+For v2.20–v2.24, Quick and Standard feature records include plan.md and state.json. Extended adds intent.md and spec.md. Preserve required approvals, record identities and access to those files in the workflow home. The [short task brief](templates/README.md#issue-description) is the shared product decision. Reuse those decisions when preparing the [engineering records](https://github.com/longle997/ai-sdlc-workflow/blob/59e53adbda009a52bbadb6afe9e24fe86e22ba7a/templates/runtime/.agents/skills/implement-feature/references/task-record.md#human-readable-review). Preserve existing approvals and file layouts on resume.
 
 ## Optional marketplace assistance
 
@@ -97,7 +97,7 @@ To share a registry, use the installed workflow's existing `.agents/providers.js
 
 ### Approval and compatibility
 
-1. During approved setup, review the selected source, immutable revision, license, dependencies, local adaptation, prohibited actions, smoke evidence and fallback. Verify the executing host, environment and project root. For AI SDLC Workflow, follow its [provider onboarding procedure](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/setup/tools.md). Obtain explicit workflow-owner approval for these additional uses. Existing engineering grants alone do not cover them.
+1. During approved setup, review the selected source, immutable revision, license, dependencies, local adaptation, prohibited actions, smoke evidence and fallback. Verify the executing host, environment and project root. For AI SDLC Workflow, follow its [provider onboarding procedure](https://github.com/longle997/ai-sdlc-workflow/blob/59e53adbda009a52bbadb6afe9e24fe86e22ba7a/setup/tools.md). Obtain explicit workflow-owner approval for these additional uses. Existing engineering grants alone do not cover them.
 2. Use one scoped binding per capability in that registry. Include the applicable operation below in `allowed_operations` only after approval. A denial takes precedence. The adapter must be self-contained and provide only read-only guidance. If the existing binding cannot support that scope, keep it intact and use the permitted fallback or report the gap.
 3. Set the private profile's registry digest to the lowercase SHA-256 of the exact reviewed registry bytes. Recheck approvals and file identities whenever the registry changes. Never silently refresh a pin. Run [offline Doctor](tools/USAGE.md#marketplace-assistance) before a supervised dry run.
 
@@ -127,7 +127,7 @@ Use [task status settings](tools/USAGE.md#update-task-status) to configure or re
 **GitHub comment policy** applies only to the GitHub adapter. When the governing policy restricts early writes, keep the brief **UNPUBLISHED** or the checkpoint **UNSYNCED** until allowed. Stop 3 cannot authorize an earlier description edit.
 
 - **disabled** is the blank profile's comment default. Draft locally within the approved read scope.
-- **delivery-only** applies to the unmodified v2.23 demo. Require Stop 3 approval of the exact comment after verified delivery.
+- **delivery-only** applies to the unmodified v2.24 demo. Require Stop 3 approval of the exact comment after verified delivery.
 - **approved-milestones** requires a separately reviewed workflow provision for earlier comments. Limit it to the approved actor, issue, phase and text. Verify the effective revision, revocation mechanism, duplicate prevention, readback and recovery. Disable on failure and preserve history.
 
 Use [the publication and recovery rules](standing-instructions.md#publish-the-brief) for every permitted write. Changing a local preference cannot override the governing policy.
@@ -221,3 +221,29 @@ Start a new conversation. Ask the bot to identify the project, instruction sourc
 Expect a real design decision followed by separate Intent, Spec and Plan confirmations. Check that each AC has a planned test. Change one criterion and verify that only Spec and Plan reopen. Compare the preview to the [sample brief](templates/README.md#example-issue). The rehearsal ends without publication.
 
 For a supervised pilot use one authorized task and one writer. In a fresh session provide only the private configuration and task reference. In conversation mode verify the bot reports missing history and requests a handoff. For persistent modes, check that the bot identifies the latest decision, verified result, blocker and first unfinished step, and can reopen required engineering records. See [pilot scenarios](validation/VALIDATION-v1.8.md#pilot-and-recovery-drills) for acceptance cases.
+
+## Autonomous setup
+
+Leave the unmodified kit interactive. Existing profiles without automation continue to work. For a supervised pilot, review these changes to the private configuration with the developer during setup. The integration discovery command never enables this mode. Keep the profile outside the project and writable only by the trusted operator. Provision one durable coordination location for all participating workers, or use a host with equivalent atomic reservation and replay protection.
+
+1. Verify the installed workflow, project knowledge, trusted actor, host trigger source, tracker mapping and readback. For the included AI SDLC integration use the v2.24 pin. Preserve previous pins for ongoing tasks. Other workflows need an equivalent approved adapter. No mandatory GitHub, Grok Build, marketplace provider or VM controller.
+2. After explicit delegation set autonomy_target to L3 or L4. Verify workflow.engineering_files.parent and access. Configure task_status with exact permitted transitions and actor. For the GitHub helper, configure approved-milestones, trusted_authors and a reviewed milestone_policy. Approve template, conditions, fields and target separately. An unmodified demo is deliberately ineligible.
+3. Review the private approval-policy.yaml automation object. Example only, with a deliberately expired date. Choose a real expiry and permitted actions. Configure schedules separately. Keep merge, forced/protected pushes and production disabled.
+
+```json
+{
+  "mode": "autonomous",
+  "actor": "example-bot",
+  "policy_ref": "owner-approved-revision",
+  "branch_prefix": "feature/",
+  "risks": ["low"],
+  "actions": ["claim", "activate", "resume", "build", "repair", "commit", "push", "open_pr", "report", "finish"],
+  "max_retries": 2,
+  "expires": "2000-01-01T00:00:00Z"
+}
+```
+
+4. Run Setup Doctor and the scoped stage checks. Confirm automation-policy against the owner record including expiry and revocation. Demonstrate single-writer contention, event-deduplication on replay, stop-controls, pilot results, resource-budget metering, persistence after host restart and a recovery-drill. Existing knowledge, provider, UI, source graph and review evidence still apply. The Doctor verifies supplied context and freshness. It cannot establish the truth of host attestations. Recheck real authority and required capabilities immediately before each operation.
+5. Test [dispatch](tools/USAGE.md#dispatch-an-approved-task) on one approved low-risk task in isolation with a human reviewing proposed operations. Verify trigger controls and permission boundaries before enabling unattended runs. Revoke at the host first, pause the writer and reconcile any pending effects before changing policy. To disable, restore the interactive object and turn off triggers. Never edit an active claim to override another operator.
+
+Keep host sessions, VM management, image inputs and actual spend enforcement with the execution host. No schedule, credentials or service installation ships with this configuration.
