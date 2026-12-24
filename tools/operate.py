@@ -16,9 +16,10 @@ WORKFLOW_PINS = {
     "2.19": "a6b9a08759f0c078ab80db1104859438e8c3d24b",
     "2.20": "1e0ba3dbc419d7eb490aa2eea35517960b7de436",
     "2.21": "a86415e7f7cbd7616db2f358f170596da78889c5",
+    "2.22": "cc8b3020995be607659d4f9d28715854e60bde11",
 }
 GROUPS = {
-    "plan": ["scope", "instructions", "knowledge", "workflow", "requirements", "resource_route"],
+    "plan": ["scope", "instructions", "knowledge", "workflow", "requirements", "host_execution"],
     "build": ["workspace", "records", "checks", "plan_approval"],
     "review": ["tests", "independent_review"],
     "deliver": ["diff", "delivery_approval", "delivery_access"],
@@ -161,6 +162,8 @@ def check(args):
     routes = links.routes(p)
     mode = routes[links.TASK]["provider"]
     keys = required(args.stage, args.ui or inferred, args.design, mode != links.CHAT or args.tracker, args.notify)
+    if any(v is not None for v in resource_limits(p).values()) and "resource_budget" not in keys:
+        keys.append("resource_budget")
     if "integrations" in p:
         keys.extend(k for k in ("source_control", "browser", "design", "files", "communication")
                     if routes[k]["requirement"] == "required" and k not in keys)

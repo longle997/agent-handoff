@@ -158,6 +158,8 @@ class Portability(unittest.TestCase):
         self.init()
         first = json.loads(self.call("setup", "doctor", *self.doctor, code=2))
         self.assertEqual(first["checks"]["browser"], "OUT_OF_SCOPE")
+        self.assertEqual(first["checks"]["host-execution"], "UNVERIFIED")
+        self.assertNotIn("resource-budget", first["checks"])
         self.assertEqual(first["checks"]["communication"], "DISABLED")
         row = dict(status="PASS", observed=dt.datetime.now(dt.timezone.utc).isoformat(), proof="test fixture")
         evidence = dict(context=first["context"], probes={k: row for k in first["gaps"]})
@@ -171,6 +173,13 @@ class Portability(unittest.TestCase):
         row["observed"] = "2000-01-01T00:00:00Z"
         self.put("proof", evidence)
         self.assertIn("PARTIAL", self.call("setup", "doctor", *args, code=2))
+        profile = operate.read(self.home / operate.PROFILE)
+        profile["resource_limits"] = {"max_tokens": 100}
+        (self.home / operate.PROFILE).write_text(json.dumps(profile))
+        configured = json.loads(self.call("setup", "doctor", *args, code=2))
+        self.assertEqual(configured["checks"]["host-execution"], "UNVERIFIED")
+        self.assertEqual(configured["checks"]["resource-budget"], "UNVERIFIED")
+        self.assertEqual(configured["resource_limits"]["max_tokens"], 100)
 
     def test_conversation_no_recovery_or_save(self):
         self.init(links.CHAT)

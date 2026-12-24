@@ -269,8 +269,10 @@ def doctor(a):
         checks["knowledge-review"] = "BLOCKED"
     if coordination["verdict"] == "HOLD":
         checks["coordination"] = "BLOCKED"
-    for k in ("policy", "knowledge-review", "workflow-execution", "independent-review", "resource-policy"):
+    for k in ("policy", "knowledge-review", "workflow-execution", "independent-review", "host-execution"):
         checks.setdefault(k, "PENDING")
+    if any(v is not None for v in resource_limits(p).values()):
+        checks.setdefault("resource-budget", "PENDING")
     for k in checks:
         if checks[k] == "PENDING":
             checks[k] = "ATTESTED" if attested(proof, ctx, k) else "UNVERIFIED"

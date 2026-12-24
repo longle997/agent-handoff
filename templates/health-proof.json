@@ -51,7 +51,12 @@
       "observed": "",
       "proof": ""
     },
-    "resource-policy": {
+    "host-execution": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "resource-budget": {
       "status": "UNVERIFIED",
       "observed": "",
       "proof": ""

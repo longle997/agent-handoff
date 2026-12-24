@@ -13,9 +13,9 @@
   },
   "workflow": {
     "name": "AI SDLC Workflow",
-    "version": "2.20",
+    "version": "2.22",
     "source": "https://github.com/longle997/ai-sdlc-workflow",
-    "pin": "1e0ba3dbc419d7eb490aa2eea35517960b7de436",
+    "pin": "cc8b3020995be607659d4f9d28715854e60bde11",
     "setup": "coordinator.md",
     "validation": "setup/validation.md",
     "runtime": "",
