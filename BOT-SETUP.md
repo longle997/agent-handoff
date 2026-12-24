@@ -8,9 +8,9 @@ Clone or extract the kit outside the application repository. Record the reviewed
 
 ### One reusable setup prompt
 
-> Use the reviewed Agent Handoff kit at KIT_LOCATION for PROJECT at PROJECT_LOCATION in this host. Read BOT-SETUP.md and standing-instructions.md. Identify any existing private profile. Start read-only. If I request Doctor, report readiness and stop. If I request a tool change, propose only that change. Otherwise reuse the current setup or propose a fresh one.
+> Use the reviewed Agent Handoff kit at KIT_LOCATION for PROJECT at PROJECT_LOCATION in this host. Read BOT-SETUP.md and standing-instructions.md. Identify any existing private profile. Start read-only. If I request Doctor, report readiness and stop. If I request a tool or resource-limit change, propose only that change. Otherwise reuse the current setup or propose a fresh one.
 >
-> Discover project instructions, knowledge, workflow and approved skills. Inspect the available source, task, file, design, browser and communication tools within my permissions. Recommend a single task source. Verify which field or labels mark work active and done, who can update them and whether completion also closes the task. Separate discovered tools, proven reads, write authority and observed execution. Ask only about unresolved choices that matter. Explain persistence and gaps.
+> Discover project instructions, knowledge, workflow and approved skills. Inspect the available source, task, file, design, browser and communication tools within my permissions. Recommend a single task source. Verify which field or labels mark work active and done, who can update them and whether completion also closes the task. Separate discovered tools, proven reads, write authority and observed execution. Ask only about unresolved choices that matter. Explain persistence and gaps. Discover lightweight vs graphical routes, forced host overhead and observed usage limits without starting unrelated expensive tools.
 >
 > Show the exact actions, targets and settings for review. Wait for approval before applying changes. Preserve history and existing grants within scope. Reopen the approved result, run scoped Doctor and propose a fresh-session pilot. Do not start development, install software, post messages, create test tasks or schedule work during setup.
 
@@ -56,7 +56,7 @@ For an external workflow, read its approved setup guide, installed entry point a
 
 ### AI SDLC Workflow v2.20 example
 
-The demo pins [v2.20](https://github.com/longle997/ai-sdlc-workflow/tree/1e0ba3dbc419d7eb490aa2eea35517960b7de436). Existing v2.19 profiles retain their original pin and checks. Other workflows use their own contracts.
+The demo pins [v2.20](https://github.com/longle997/ai-sdlc-workflow/tree/1e0ba3dbc419d7eb490aa2eea35517960b7de436). Existing v2.19/v2.20 profiles retain their original pins and checks. For the resource-aware v2.21 engineering policy, explicitly approve and select [v2.21](https://github.com/longle997/ai-sdlc-workflow/tree/a86415e7f7cbd7616db2f358f170596da78889c5); verify actual installed files without silently upgrading a prior pin. Other workflows use their own contracts.
 
 | Question | Authoritative source |
 | --- | --- |
@@ -69,7 +69,7 @@ The [distribution registry](https://github.com/longle997/ai-sdlc-workflow/blob/1
 
 For example, standalone UI work follows the installed enhance-ui workflow. A feature with UI follows implement-feature and its visual gates. The selected providers supply specialist methods. Keep provider names, installation details and specialist checklists out of the bot prompt.
 
-For v2.20, Quick and Standard feature records include plan.md and state.json. Extended adds intent.md and spec.md. Preserve required approvals, record identities and access to those files in the workflow home. The [short task brief](templates/README.md#issue-description) is the shared product decision. Reuse those decisions when preparing the [engineering records](https://github.com/longle997/ai-sdlc-workflow/blob/1e0ba3dbc419d7eb490aa2eea35517960b7de436/templates/runtime/.agents/skills/implement-feature/references/task-record.md#human-readable-review). Preserve existing approvals and file layouts on resume.
+For v2.20 and v2.21, Quick and Standard feature records include plan.md and state.json. Extended adds intent.md and spec.md. Preserve required approvals, record identities and access to those files in the workflow home. The [short task brief](templates/README.md#issue-description) is the shared product decision. Reuse those decisions when preparing the [engineering records](https://github.com/longle997/ai-sdlc-workflow/blob/1e0ba3dbc419d7eb490aa2eea35517960b7de436/templates/runtime/.agents/skills/implement-feature/references/task-record.md#human-readable-review). Preserve existing approvals and file layouts on resume.
 
 ## Optional marketplace assistance
 
@@ -160,19 +160,29 @@ Use a 24-hour evidence window in the optional helper. Recheck changed capabiliti
 
 Use the [capability matrix](templates/README.md#capability-matrix) to distinguish read access, write authority, successful execution and observed results. Check the root, clean baseline, disposable data and reviewer access. Verify external service boundaries without side effects. Both Doctor commands include coordination routes in the evidence context. Changed registry content invalidates previous proof. Verify the selected provider route manually.
 
+## Resource-aware execution
+
+During setup discover which host routes are available (static, terminal, browser-functional and visual), whether VM or screenshots are unavoidable, what evidence can persist, and what usage counters or native hard limits are actually exposed. Do not boot an expensive environment solely to verify an unrelated route. Record the required tool capabilities and optional resource limits in the private profile; no provider or cost-control feature is assumed. Select the route per task/stage through the [standing instructions](standing-instructions.md#resource-aware-execution). The engineering workflow retains its own evidence and approval requirements.
+
+The optional `resource_limits` profile object supports these per-task limits across resumes, with each value a positive integer or null (unset): `max_minutes` (elapsed execution minutes), `max_tokens` (host-reported total model tokens), `max_image_inputs` (images actually sent to a model, not merely captured), `max_retries` (re-executed attempts). Omitted object/fields mean no kit-defined numeric limit; stricter host and developer policies still apply. Do not invent a token count or claim a hard cap. If a configured limit cannot be reliably observed, pause the affected execution and obtain a decision before consuming that resource. Where supported use approved native hard limits; this kit itself does not meter or enforce provider billing.
+
+Fresh setup can choose limits, leaving all null by default. Existing profiles remain valid. Reconfigure only explicitly approved settings, preserve other fields, and recheck outstanding tasks and applicable approvals without resetting usage. See [reviewed setup](tools/USAGE.md#review-setup). For unattended runs verify resource monitoring, stop conditions and recovery in the same scoped pilot; no schedule or permissions are enabled by this policy.
+
+Scoped Doctor checks the configuration, selected resource route, known forced overhead and how observable limits are handled; its evidence remains attested, not live metering. The GitHub-specific Doctor requests resource-policy evidence when using v2.21 or configured limits. The stage evidence sheet requires resource routing at plan and resource-limit/stop evidence for unattended work. Preserve current rendering and review evidence regardless of budget.
+
 ## Stage checks
 
 Judge one task and host at a time. Read-only discovery can proceed while other steps are pending. Write an [audit report](templates/README.md#readiness-report) and decide the specific next permitted action. A completed form never authorizes a side effect.
 
 | Stage | Required evidence keys and meaning |
 | --- | --- |
-| plan | **scope** project, request and authority. **instructions** loaded in this session. **knowledge** relevant source check. **workflow** selected available runtime and policy. **requirements** confirmed AC IDs with conditions and observable results, or an explicitly bounded discovery brief. |
+| plan | **scope** project, request and authority. **instructions** loaded in this session. **knowledge** relevant source check. **workflow** selected available runtime and policy. **requirements** confirmed AC IDs with conditions and observable results, or an explicitly bounded discovery brief; **resource_route** selected least sufficient authorized route, actual limitations and applicable limits. |
 | build | All plan checks plus **workspace** isolated edits authorized, **records** engineering artifact location and scoped grant, **checks** test environment available, **plan_approval** exact approved plan and required prior decisions. External trackers require **status_started** with observed active status before implementation. |
 | review | All build checks plus **tests** observed results and proof for each confirmed AC ID and **independent_review** completed by someone other than the builder. Record actual findings. |
 | deliver | All review checks plus **diff** final scope inspected, **delivery_approval** exact current actions approved, **delivery_access** authorized target and capability confirmed. Verify the actual destination after submission. Tracker comments require their own approval. |
 | finish | All delivery checks plus **delivery_receipt** for the accepted revision. External tasks require **status_completed** with a fresh read of the final state and any active label cleanup. |
 | resume | Plan checks plus **task_checkpoint** verified durable handoff (**issue_checkpoint** on GitHub), **recovery** verified live record and approval reconciliation. Then apply the actual next stage. |
-| unattended | Plan checks plus the applicable checkpoint, **recovery**, **persistence**, **pilot**, **schedule_approval** and **stop_conditions**. Require a verified operator, eligible queue, run limits, single active task and kill switch. No auto-approval. |
+| unattended | Plan checks plus the applicable checkpoint, **recovery**, **persistence**, **pilot**, **schedule_approval**, **stop_conditions** and **resource_budget** (observability, bounds, safe pause/recovery). Require a verified operator, eligible queue, run limits, single active task and kill switch. No auto-approval. |
 
 | Extra scope | When to include |
 | --- | --- |

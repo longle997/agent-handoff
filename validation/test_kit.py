@@ -237,11 +237,11 @@ class Tests(unittest.TestCase):
         self.assertNotIn("visual_review", read(self.sheet)["checks"])
         self.call(0, "check", *args)
 
-    def test_29_both_workflow_pins_and_template_presence(self):
+    def test_29_workflow_pins_and_template_presence(self):
         profile = read(self.profile)
         demo = profile["workflow"].copy()
         self.assertEqual(demo["version"], "2.20")
-        for version, pin in (("2.19", "a6b9a08759f0c078ab80db1104859438e8c3d24b"), ("2.20", demo["pin"])):
+        for version, pin in (("2.19", "a6b9a08759f0c078ab80db1104859438e8c3d24b"), ("2.20", demo["pin"]), ("2.21", "a86415e7f7cbd7616db2f358f170596da78889c5")):
             profile["workflow"].update(version=version, pin=pin)
             write(self.profile, profile)
             paths = read(ROOT / "validation" / ("runtime-v" + version + ".json"))
@@ -253,6 +253,13 @@ class Tests(unittest.TestCase):
             self.call(0, *args)
         (self.d / ".agents/skills/implement-feature/references/task-templates/spec.md").unlink()
         self.assertIn("spec.md", self.call(2, *args))
+
+    def test_resource_route_gap_blocks_readiness(self):
+        args = self.fill("review", "--ui")
+        evidence = read(self.sheet)
+        evidence["checks"]["resource_route"].update(status="BLOCKED", evidence="budget stop")
+        write(self.sheet, evidence)
+        self.assertIn("resource_route (BLOCKED)", self.call(2, "check", *args))
 
     def test_30_evidence_by_ac(self):
         sample = (ROOT / "templates/README.md").read_text(encoding="utf-8").split("## Example issue\n")[1]

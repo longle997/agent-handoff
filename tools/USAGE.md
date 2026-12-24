@@ -92,6 +92,10 @@ python3 -B tools/tasks.py resume "$PROFILE" --target today.md --rev "$REV"
 
 Save creates once or appends a reviewed note. It never replaces existing briefs. Reconcile edits, changed decisions, missing checkpoints, failed receipts and revision drift manually. Checkpoint hashes detect changes and cannot authenticate authors. Use a trusted single-writer directory. Conversation mode supports session previews only and cannot save or establish durable recovery.
 
+## Set optional resource limits
+
+Use the existing [review setup](#review-setup) proposal/apply process with settings such as `{"resource_limits":{"max_minutes":60,"max_tokens":null,"max_image_inputs":null,"max_retries":3}}`. These values are illustrative, not defaults or automatic authorization. For partial updates, only supplied fields change; null clears an individual kit limit. Do not supply credentials. Legacy profiles without limits remain valid. Doctor and stage checks expect actual observed routing/stop evidence, not estimates of provider billing. See [resource policy](../BOT-SETUP.md#resource-aware-execution).
+
 ## Initialize a private profile
 
 Choose an approved new private directory with an existing parent.
@@ -110,7 +114,7 @@ Replace the two example paths with authorized local roots. The workflow home con
 python3 tools/operate.py inspect ../private-demo --project-root /path/to/project --runtime-root /path/to/workflow-home --skill implement-feature --ui
 ```
 
-This checks readable files only. Verify installation, version and native execution separately. Runtime layout checks support AI SDLC Workflow v2.19 and v2.20.
+This checks readable files only. Verify installation, version and native execution separately. Runtime layout checks support AI SDLC Workflow v2.19, v2.20 and v2.21.
 
 ## Audit one stage
 
@@ -145,7 +149,7 @@ REV=$(git -C "$APP" rev-parse HEAD)
 python3 -B tools/issue_ops.py doctor "$PROFILE" --issue 7 --rev "$REV" --project-root "$APP" --runtime-root "$RUNTIME" --ui
 ```
 
-Add `--resume` to require an existing checkpoint. Doctor uses GET requests and reports JSON. Verify origin, clean checkout, knowledge links and installed runtime. Preserve local work. Doctor checks selected Git blobs and the provider registry digest. The v2.20 check includes all feature templates. Inspect adaptations and the full installation separately.
+Add `--resume` to require an existing checkpoint. Doctor uses GET requests and reports JSON. Verify origin, clean checkout, knowledge links and installed runtime. Preserve local work. Doctor checks selected Git blobs and the provider registry digest. The v2.20 and v2.21 checks include all feature templates. Inspect adaptations and the full installation separately.
 
 Copy the returned context into a private [proof sheet](../templates/health-proof.json). Supply time-zone-aware observations, status and verifiable proof for each [probe](../BOT-SETUP.md#setup-doctor), including the selected provider or approved fallback.
 

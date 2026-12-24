@@ -70,15 +70,23 @@ Never reopen, reclaim another writer’s work or override a conflicting decision
 
 If the mapping, permission or readback is missing, report **UNSYNCED** with the task link, observed state, intended state and next action. Reconcile before retrying. Pause implementation when the active state cannot be confirmed, unless the governing policy explicitly allows offline work. Report verified delivery separately from tracker completion. Never report a fully finished task while its required status is unresolved.
 
+## Resource-aware execution
+
+At intake, before dispatch or expensive tool use, on scope/diff change and on resume, select the least costly available **authorized and sufficient** route: Static (read-only), Terminal (code/tests), Browser-functional (assertions/DOM), or Visual (actual viewed screenshots and required reference). Use the selected engineering workflow's classifications and procedures; do not duplicate or replace them. For stand-alone coordination, apply these routing and required verification boundaries directly. Unknown impact is not nonvisual; assess shared components, styles, data/state and other affected screens. A backend label does not waive required browser tests. Visible changes require Visual even if tests pass.
+
+Do not proactively start VMs, browsers or image analysis for nonvisual work. Reuse verified isolated environments if permitted, don't switch host/model or weaken isolation automatically. If the provider always opens a VM or returns screenshots, report that constraint and reduce only avoidable calls. Use deterministic test results for function, real contextual images for visual and consistency checks. Deduplicate identical current evidence only if the required reviewer can inspect it. The selected workflow owns the actual verification methods and gates.
+
+Apply the optional [resource limits](BOT-SETUP.md#resource-aware-execution) and stricter project/host limits. Before consuming an expensive resource check remaining known budget. Report actual observed usage by unit, scope and source; unavailable is UNKNOWN, not zero. With an exhausted/unobservable configured limit or insufficient allowance for required proof, checkpoint safely and stop affected work; do not increase a limit, reset a task-wide budget on resume, or skip proof. Notify only under an existing grant. Instruction policies cannot guarantee hard billing limits. Keep one compact route/reason and observed constraints in the existing plan or handoff, and use Done/Next with outstanding ACs/checks when paused. No new journal, issue field, separate approval, automatic paid benchmark or process review.
+
 ## Engineering handoff
 
-Apply the [start check](#task-status-updates) before editing. Pass the confirmed brief, knowledge, scope, revision, permissions and expected evidence to the [selected engineering workflow](BOT-SETUP.md#workflow-and-marketplace-skills). It selects the procedure, gates, records and approved marketplace skills or permitted fallback. Leave specialist methods there. Report the actual route and limits. If only references are available, identify pending work and arrange an authorized executor. Never install or update skills during development.
+Apply the [start check](#task-status-updates) before editing. Pass the confirmed brief, knowledge, scope, revision, permissions, resource route/limits and expected evidence to the [selected engineering workflow](BOT-SETUP.md#workflow-and-marketplace-skills). It selects the procedure, gates, records and approved marketplace skills or permitted fallback. Leave specialist methods there. Report the actual route and limits. If only references are available, identify pending work and arrange an authorized executor. Never install or update skills during development.
 
 Reuse valid decisions and preserve required records. Keep one writer, protect unrelated edits and review delegated results. Record the expected and observed results and evidence for each AC ID. Flag failures, blockers and missing proof. Resolve changes of scope with the developer before removing a criterion. Follow the selected workflow’s correction, independent review and acceptance gates. Refresh affected knowledge when authorized. Verify delivery at the destination. Run the [finish check](#task-status-updates). Include the verified tracker state or remaining gap in the final response.
 
 ## Verify UI
 
-Check for visible effects at intake, on resume and against the final diff. Include shared components, global styles and equivalent controls on other pages. For redesigns identify the approved reference, what must match, what may vary and what must stay unchanged. Use the [AI SDLC Workflow visual assurance procedure](https://github.com/longle997/ai-sdlc-workflow/blob/1e0ba3dbc419d7eb490aa2eea35517960b7de436/templates/runtime/.agents/skills/enhance-ui/references/visual-assurance.md) when bound to v2.20.
+Check for visible effects at intake, on resume and against the final diff. Include shared components, global styles and equivalent controls on other pages. For redesigns identify the approved reference, what must match, what may vary and what must stay unchanged. Use the [AI SDLC Workflow visual assurance procedure](https://github.com/longle997/ai-sdlc-workflow/blob/1e0ba3dbc419d7eb490aa2eea35517960b7de436/templates/runtime/.agents/skills/enhance-ui/references/visual-assurance.md) when bound to v2.20; for v2.21 use the [pinned visual assurance procedure](https://github.com/longle997/ai-sdlc-workflow/blob/a86415e7f7cbd7616db2f358f170596da78889c5/templates/runtime/.agents/skills/enhance-ui/references/visual-assurance.md).
 
 Require [current evidence](templates/README.md#verification) for three separate outcomes.
 
@@ -103,7 +111,7 @@ Keep progress in the selected task record. Preserve separate engineering records
 **Continue** — Run the [status check](#status), then follow these steps.
 
 1. Reconcile the handoff with later decisions, uncommitted changes, linked changes, receipts and approvals. Without a checkpoint reconstruct only verifiable facts. Check uncertain writes before retrying.
-2. Resume the original engineering task and recover outstanding checks. Repeat stale checks only where affected. A finished build with mobile verification pending resumes at mobile verification.
+2. Resume the original engineering task and recover outstanding checks. Repeat stale checks only where affected. Reconcile resource usage, scope and remaining allowance before resuming; do not silently reset budgets. A finished build with mobile verification pending resumes at mobile verification.
 3. Apply the [task status checks](#task-status-updates). For unfinished work, verify the active state before continuing. If delivery is already verified, reconcile the final state without restarting work. Pause affected actions for conflicts or missing authority.
 
 ## Limits and escalation
