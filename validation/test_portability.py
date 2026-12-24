@@ -181,6 +181,38 @@ class Portability(unittest.TestCase):
         self.assertEqual(configured["checks"]["resource-budget"], "UNVERIFIED")
         self.assertEqual(configured["resource_limits"]["max_tokens"], 100)
 
+    def test_source_graph_configuration_and_doctor(self):
+        self.cfg["source_graph_check"] = "optional"
+        profile, _ = self.init()
+        self.assertEqual(operate.source_graph_check(profile), "optional")
+        first = json.loads(self.call("setup", "doctor", *self.doctor, code=2))
+        for key in operate.GRAPH_PROBES:
+            self.assertEqual(first["checks"][key], "FALLBACK")
+            self.assertNotIn(key, first["gaps"])
+        row = dict(status="PASS", observed=dt.datetime.now(dt.timezone.utc).isoformat(), proof="fixture")
+        proof = dict(context=first["context"], probes={k: row for k in first["gaps"]})
+        args = [*self.doctor, "--proof", self.put("proof", proof)]
+        self.assertIn("CHECKS_MET", self.call("setup", "doctor", *args))
+        self.cfg = {"source_graph_check": "required"}
+        change = self.propose()
+        self.assertEqual(change["changes"], {"source_graph_check": {"from":"optional","to":"required"}})
+        self.apply(change)
+        current = json.loads(self.call("setup", "doctor", *args, code=2))
+        for key in operate.GRAPH_PROBES:
+            self.assertEqual(current["checks"][key], "UNVERIFIED")
+            self.assertIn(key, current["gaps"])
+        proof = dict(context=current["context"], probes={k: row for k in current["gaps"] if k not in operate.GRAPH_PROBES})
+        self.put("proof", proof)
+        self.assertIn("PARTIAL", self.call("setup", "doctor", *args, code=2))
+        proof["probes"].update({k: row for k in operate.GRAPH_PROBES})
+        self.put("proof", proof)
+        self.assertIn("CHECKS_MET", self.call("setup", "doctor", *args))
+        for invalid in ("auto-build", [], None, True):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                operate.source_graph_check({"source_graph_check": invalid})
+        self.assertEqual(operate.source_graph_check({}), "unconfigured")
+        self.assertFalse((self.app / "graphify-out").exists())
+
     def test_conversation_no_recovery_or_save(self):
         self.init(links.CHAT)
         self.assertTrue(self.brief("conversation")["body"].startswith("## Intent"))

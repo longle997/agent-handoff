@@ -13,9 +13,9 @@
   },
   "workflow": {
     "name": "AI SDLC Workflow",
-    "version": "2.22",
+    "version": "2.23",
     "source": "https://github.com/longle997/ai-sdlc-workflow",
-    "pin": "cc8b3020995be607659d4f9d28715854e60bde11",
+    "pin": "73d1b1e7efa453086aeffb0166c46315ee44ddd8",
     "setup": "coordinator.md",
     "validation": "setup/validation.md",
     "runtime": "",
@@ -58,5 +58,6 @@
     "max_tokens": null,
     "max_image_inputs": null,
     "max_retries": null
-  }
+  },
+  "source_graph_check": "unconfigured"
 }

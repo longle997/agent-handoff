@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 import integrations as links
 import providers
 from operate import (ROOT, PROFILE, POLICY, config, digest, read, require, save, text,
-                     validate, WORKFLOW_PINS, suggests_ui, resource_limits)
+                     validate, WORKFLOW_PINS, suggests_ui, resource_limits, source_graph_check, GRAPH_PROBES)
 
 
 def identity(data):
@@ -75,6 +75,8 @@ def propose(a):
     choices = settings.pop("integrations", {})
     status_explicit = "task_status" in settings
     status = settings.pop("task_status", None)
+    if "source_graph_check" in settings:
+        p["source_graph_check"] = source_graph_check({"source_graph_check": settings.pop("source_graph_check")})
     if "resource_limits" in settings:
         update = settings.pop("resource_limits")
         resource_limits({"resource_limits": update})
@@ -159,6 +161,8 @@ def propose(a):
     else:
         changes = {k: {"from": links.routes(original)[k], "to": v} for k, v in items.items()
                    if v != links.routes(original)[k]}
+        if source_graph_check(p) != source_graph_check(original):
+            changes["source_graph_check"] = {"from": source_graph_check(original), "to": source_graph_check(p)}
         if resource_limits(p) != resource_limits(original):
             changes["resource_limits"] = {"from": resource_limits(original), "to": resource_limits(p)}
         if p.get("task_status") != original.get("task_status"):
@@ -276,10 +280,15 @@ def doctor(a):
     for k in checks:
         if checks[k] == "PENDING":
             checks[k] = "ATTESTED" if attested(proof, ctx, k) else "UNVERIFIED"
+    graph_mode = source_graph_check(p)
+    if graph_mode != "unconfigured":
+        for key in GRAPH_PROBES:
+            checks[key] = ("ATTESTED" if attested(proof, ctx, key) else
+                           "FALLBACK" if graph_mode == "optional" else "UNVERIFIED")
     gaps = [k for k, state in checks.items() if state in ("BLOCKED", "UNVERIFIED")]
     verdict = "HOLD" if "BLOCKED" in checks.values() else "PARTIAL" if gaps else "CHECKS_MET"
     return dict(verdict=verdict, context=ctx, checks=checks, routes=items, gaps=gaps,
-                resource_limits=resource_limits(p),
+                resource_limits=resource_limits(p), source_graph_check=graph_mode,
                 task_status=links.status_mapping(p) or "No automated status mapping",
                 next="Inspect " + gaps[0] if gaps else "Review the evidence and authority for the next action",
                 limits="Read-only. Attestations are self-reported. No write permission or live access inferred.")

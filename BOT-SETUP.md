@@ -8,7 +8,7 @@ Clone or extract the kit outside the application repository. Record the reviewed
 
 ### One reusable setup prompt
 
-> Use the reviewed Agent Handoff kit at KIT_LOCATION for PROJECT at PROJECT_LOCATION in this host. Read BOT-SETUP.md and standing-instructions.md. Identify any existing private profile. Start read-only. If I request Doctor, report readiness and stop. If I request a tool or budget change, propose only that change. Otherwise reuse the current setup or propose a fresh one.
+> Use the reviewed Agent Handoff kit at KIT_LOCATION for PROJECT at PROJECT_LOCATION in this host. Read BOT-SETUP.md and standing-instructions.md. Identify any existing private profile. Start read-only. If I request Doctor, report readiness and stop. If I request a tool, source graph check or budget change, propose only that change. Otherwise reuse the current setup or propose a fresh one.
 >
 > Discover project instructions, knowledge, workflow and approved skills. Inspect the available source, task, file, design, browser and communication tools within my permissions. Recommend a single task source. Verify which field or labels mark work active and done, who can update them and whether completion also closes the task. Separate discovered tools, proven reads, write authority and observed execution. Ask only about unresolved choices that matter. Explain persistence and gaps. Identify the host’s actual tool capabilities, lifecycle owner, observed provider overhead, available usage metrics and any requested task limits without provisioning or releasing infrastructure.
 >
@@ -38,7 +38,7 @@ Choose **required** for a capability needed for every task, **task-dependent** w
 
 For a text-only host, append a private summary like this fictional example to the standing instructions and supply the approved policy separately.
 
-> Coordinate example/travel-demo on main in supervised mode. Start at AGENTS.md and follow docs/knowledge/README.md. Use the v2.22 pin from the demo profile. Verify the actual workflow home and provider bindings before engineering. Preserve the current language. Use GitHub Issues for continuity and chat for decisions. Keep tracker comments delivery-only under the approved policy.
+> Coordinate example/travel-demo on main in supervised mode. Start at AGENTS.md and follow docs/knowledge/README.md. Use the v2.23 pin from the demo profile. Verify the actual workflow home and provider bindings before engineering. Preserve the current language. Use GitHub Issues for continuity and chat for decisions. Keep tracker comments delivery-only under the approved policy.
 
 ## Project knowledge
 
@@ -54,22 +54,22 @@ Use the engineering workflow selected by the project. When the project has no se
 
 For an external workflow, read its approved setup guide, installed entry point and governance. Reuse a verified installation. If missing, incompatible or incomplete, propose the exact [setup actions](templates/README.md#setup-manifest) under its approval process. Validate in the actual host after approved changes. Keep setup separate from daily work.
 
-### AI SDLC Workflow v2.22 example
+### AI SDLC Workflow v2.23 example
 
-The demo pins [v2.22](https://github.com/longle997/ai-sdlc-workflow/tree/cc8b3020995be607659d4f9d28715854e60bde11). Existing v2.19/v2.20/v2.21 profiles retain their original pins for reconciliation; v2.21 is superseded by v2.22 for new setup. Upgrading or changing an active task’s workflow pin requires separate approval and verification. Other workflows use their own contracts.
+The demo pins [v2.23](https://github.com/longle997/ai-sdlc-workflow/tree/73d1b1e7efa453086aeffb0166c46315ee44ddd8). Existing v2.19/v2.20/v2.21/v2.22 profiles retain their original pins for reconciliation; v2.21 is superseded by v2.22+ for new setup. Upgrading or changing an active task’s workflow pin requires separate approval and verification. Other workflows use their own contracts.
 
 | Question | Authoritative source |
 | --- | --- |
-| What can be installed? | The [coordinator](https://github.com/longle997/ai-sdlc-workflow/blob/cc8b3020995be607659d4f9d28715854e60bde11/coordinator.md) and approved Stop 0 manifest. Validate using the distribution's setup/validation.md. |
+| What can be installed? | The [coordinator](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/coordinator.md) and approved Stop 0 manifest. Validate using the distribution's setup/validation.md. |
 | What runs today? | The installed workflow home's AGENTS.md, project instructions, .agents/skills/&lt;workflow&gt;/SKILL.md and referenced rules. Distribution templates alone prove only reference access. |
-| Which skill performs the work? | The installed .agents/providers.json and [provider contract](https://github.com/longle997/ai-sdlc-workflow/blob/cc8b3020995be607659d4f9d28715854e60bde11/templates/runtime/.agents/workflow/providers.md). Resolve by capability, host, root and stage. |
-| Which decisions and files are required? | [Governance](https://github.com/longle997/ai-sdlc-workflow/blob/cc8b3020995be607659d4f9d28715854e60bde11/templates/runtime/.agents/workflow/governance.md) and [feature records](https://github.com/longle997/ai-sdlc-workflow/blob/cc8b3020995be607659d4f9d28715854e60bde11/templates/runtime/.agents/skills/implement-feature/references/task-record.md). Stop 1 covers implementation, Stop 2 delivery and Stop 3 the exact tracker update. |
+| Which skill performs the work? | The installed .agents/providers.json and [provider contract](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/templates/runtime/.agents/workflow/providers.md). Resolve by capability, host, root and stage. |
+| Which decisions and files are required? | [Governance](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/templates/runtime/.agents/workflow/governance.md) and [feature records](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/templates/runtime/.agents/skills/implement-feature/references/task-record.md). Stop 1 covers implementation, Stop 2 delivery and Stop 3 the exact tracker update. |
 
-The [distribution registry](https://github.com/longle997/ai-sdlc-workflow/blob/cc8b3020995be607659d4f9d28715854e60bde11/templates/runtime/.agents/providers.json) ships with candidates and zero active bindings. For a sample task, check that the installed workflow can select a READY, approved and accessible binding with verified revision, dependencies and adapter. Distinguish native execution, use of approved local instructions and an allowed SDLC fallback. If a required provider is missing, block that stage. Acquisition and updates belong to approved setup or explicit maintenance.
+The [distribution registry](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/templates/runtime/.agents/providers.json) ships with candidates and zero active bindings. For a sample task, check that the installed workflow can select a READY, approved and accessible binding with verified revision, dependencies and adapter. Distinguish native execution, use of approved local instructions and an allowed SDLC fallback. If a required provider is missing, block that stage. Acquisition and updates belong to approved setup or explicit maintenance.
 
 For example, standalone UI work follows the installed enhance-ui workflow. A feature with UI follows implement-feature and its visual gates. The selected providers supply specialist methods. Keep provider names, installation details and specialist checklists out of the bot prompt.
 
-For v2.20–v2.22, Quick and Standard feature records include plan.md and state.json. Extended adds intent.md and spec.md. Preserve required approvals, record identities and access to those files in the workflow home. The [short task brief](templates/README.md#issue-description) is the shared product decision. Reuse those decisions when preparing the [engineering records](https://github.com/longle997/ai-sdlc-workflow/blob/cc8b3020995be607659d4f9d28715854e60bde11/templates/runtime/.agents/skills/implement-feature/references/task-record.md#human-readable-review). Preserve existing approvals and file layouts on resume.
+For v2.20–v2.23, Quick and Standard feature records include plan.md and state.json. Extended adds intent.md and spec.md. Preserve required approvals, record identities and access to those files in the workflow home. The [short task brief](templates/README.md#issue-description) is the shared product decision. Reuse those decisions when preparing the [engineering records](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/templates/runtime/.agents/skills/implement-feature/references/task-record.md#human-readable-review). Preserve existing approvals and file layouts on resume.
 
 ## Optional marketplace assistance
 
@@ -97,7 +97,7 @@ To share a registry, use the installed workflow's existing `.agents/providers.js
 
 ### Approval and compatibility
 
-1. During approved setup, review the selected source, immutable revision, license, dependencies, local adaptation, prohibited actions, smoke evidence and fallback. Verify the executing host, environment and project root. For AI SDLC Workflow, follow its [provider onboarding procedure](https://github.com/longle997/ai-sdlc-workflow/blob/cc8b3020995be607659d4f9d28715854e60bde11/setup/tools.md). Obtain explicit workflow-owner approval for these additional uses. Existing engineering grants alone do not cover them.
+1. During approved setup, review the selected source, immutable revision, license, dependencies, local adaptation, prohibited actions, smoke evidence and fallback. Verify the executing host, environment and project root. For AI SDLC Workflow, follow its [provider onboarding procedure](https://github.com/longle997/ai-sdlc-workflow/blob/73d1b1e7efa453086aeffb0166c46315ee44ddd8/setup/tools.md). Obtain explicit workflow-owner approval for these additional uses. Existing engineering grants alone do not cover them.
 2. Use one scoped binding per capability in that registry. Include the applicable operation below in `allowed_operations` only after approval. A denial takes precedence. The adapter must be self-contained and provide only read-only guidance. If the existing binding cannot support that scope, keep it intact and use the permitted fallback or report the gap.
 3. Set the private profile's registry digest to the lowercase SHA-256 of the exact reviewed registry bytes. Recheck approvals and file identities whenever the registry changes. Never silently refresh a pin. Run [offline Doctor](tools/USAGE.md#marketplace-assistance) before a supervised dry run.
 
@@ -127,7 +127,7 @@ Use [task status settings](tools/USAGE.md#update-task-status) to configure or re
 **GitHub comment policy** applies only to the GitHub adapter. When the governing policy restricts early writes, keep the brief **UNPUBLISHED** or the checkpoint **UNSYNCED** until allowed. Stop 3 cannot authorize an earlier description edit.
 
 - **disabled** is the blank profile's comment default. Draft locally within the approved read scope.
-- **delivery-only** applies to the unmodified v2.22 demo. Require Stop 3 approval of the exact comment after verified delivery.
+- **delivery-only** applies to the unmodified v2.23 demo. Require Stop 3 approval of the exact comment after verified delivery.
 - **approved-milestones** requires a separately reviewed workflow provision for earlier comments. Limit it to the approved actor, issue, phase and text. Verify the effective revision, revocation mechanism, duplicate prevention, readback and recovery. Disable on failure and preserve history.
 
 Use [the publication and recovery rules](standing-instructions.md#publish-the-brief) for every permitted write. Changing a local preference cannot override the governing policy.
@@ -169,6 +169,22 @@ The optional existing `resource_limits` profile object supports these per-task l
 Fresh setup defaults to unset limits. Existing profiles (including v1.9) remain valid. Partial changes require approved [private reconfiguration](tools/USAGE.md#review-setup); no implicit schedule, spend or host switch. Existing evidence sheets/health attestations using the withdrawn resource-route check require a fresh scoped assessment rather than automatic conversion.
 
 Doctor asks for host-execution evidence (selected host, required capabilities, actual support/constraints and lifecycle owner), and resource-budget evidence when limits are configured. Stage checks require host execution readiness and budget evidence for configured limits or unattended work. Attestations are supplied evidence, not live provider probes. For planning only, record known capability requirements and gaps; an unresolved required capability prevents advancing to the affected stage. Verify the required capabilities before dispatch; no change to engineering AC, visual or independent review floors.
+
+## Source graph readiness
+
+Graphify may be a preferred optional implementation of the selected engineering workflow's source-discovery capability, especially for complex or unfamiliar code. Compatible approved alternatives and direct reads remain valid. Keep the actual provider, version, path, source scope/exclusions, code-only policy, provenance, commands, retention and refresh policy in the engineering workflow's existing approved tool profile. Do not duplicate those details in Agent Handoff, introduce a registry, activate an index, or reuse prior grants for unapproved operations.
+
+A private profile may set `source_graph_check` to `unconfigured` (default/no extra Doctor checks, no implied tool authorization), `optional` (report evidence and fallback gaps), or `required` (only if developer/project policy explicitly requires the graph and reusable persistence). Legacy profiles without this field are unconfigured. Set it through reviewed private setup/reconfiguration. Keep actual source and project knowledge authoritative; the graph is only navigation.
+
+Doctor reports three separate attestations in the existing proof format:
+
+| Evidence key | Required evidence |
+| --- | --- |
+| graph-availability | Authorized host/root, exact selected index/query access, bounded read and correct file/scope identity. |
+| graph-freshness | Current graph provenance compared with actual covered source inventory, content identity, branch/revision, dirty/untracked changes and exclusions. Unknown coverage is not current; matching HEAD alone does not prove it. |
+| graph-persistence | Verified access to the approved cache in the intended fresh session/host and retention scope; session-local cache is explicitly noted rather than claimed durable. |
+
+Supply dated, independently inspectable evidence scoped to the current profile/host/root/revision. The helpers evaluate supplied attestations, not graph contents or live freshness; immediately revalidate actual source state at use even within the Doctor evidence window. They never read an arbitrary graph, install, build, update, transfer or start a VM. Optional gaps are labelled FALLBACK, do not block direct source investigation, and do not imply that a current session-local graph is durable. Required gaps prevent affected execution/readiness until resolved; do not mark them passed through direct search. Stage sheets add graph_availability, graph_freshness and graph_persistence only for explicit required policy, not for unconfigured/optional projects. Fresh evidence and existing permissions remain mandatory.
 
 ## Stage checks
 

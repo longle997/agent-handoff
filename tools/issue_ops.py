@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import quote, urlencode
 import providers
 import integrations as links
-from operate import config, read, require, text, distinct, digest, POLICY, ROOT, WORKFLOW_PINS, resource_limits
+from operate import config, read, require, text, distinct, digest, POLICY, ROOT, WORKFLOW_PINS, resource_limits, source_graph_check, GRAPH_PROBES
 
 MARK = "<!-- agent-kit:1 "
 PHASES = ["planning","building","blocked","review","delivery","delivered"]
@@ -447,6 +447,9 @@ def doctor(a,p,fp):
     needed.append("host-execution")
     if any(v is not None for v in resource_limits(p).values()):
         needed.append("resource-budget")
+    graph_mode = source_graph_check(p)
+    if graph_mode != "unconfigured":
+        needed.extend(GRAPH_PROBES)
     if any(r["check"]=="runtime-content" and r["result"]=="GAP" for r in results):
         needed+=["runtime-diff-review"]
     if a.ui:
@@ -471,6 +474,8 @@ def doctor(a,p,fp):
             pass
         add("attested-"+key,passed,"Recent scoped evidence supplied" if passed else "Missing, failed, mismatched or stale evidence",
             "Repeat the relevant drill and inspect the evidence.")
+        if key in GRAPH_PROBES and not passed and graph_mode == "optional":
+            results[-1].update(result="FALLBACK", next="Use direct source or independently verified current graph; do not rebuild automatically.")
     if any(r["check"]=="attested-knowledge-review" and r["result"]=="PASS" for r in results):
         for r in results:
             if r["check"]=="snapshot" and r["result"]=="GAP":

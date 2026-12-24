@@ -17,6 +17,7 @@ WORKFLOW_PINS = {
     "2.20": "1e0ba3dbc419d7eb490aa2eea35517960b7de436",
     "2.21": "a86415e7f7cbd7616db2f358f170596da78889c5",
     "2.22": "cc8b3020995be607659d4f9d28715854e60bde11",
+    "2.23": "73d1b1e7efa453086aeffb0166c46315ee44ddd8",
 }
 GROUPS = {
     "plan": ["scope", "instructions", "knowledge", "workflow", "requirements", "host_execution"],
@@ -75,13 +76,23 @@ def resource_limits(profile):
     return {key: limits.get(key) for key in RESOURCE_FIELDS}
 
 
+GRAPH_PROBES = ("graph-availability", "graph-freshness", "graph-persistence")
+
+
+def source_graph_check(profile):
+    mode = profile.get("source_graph_check", "unconfigured")
+    require(isinstance(mode, str) and mode in ("unconfigured", "optional", "required"),
+            "Invalid source_graph_check: use unconfigured, optional or required")
+    return mode
+
+
 def validate(p, policy):
     require(p.get("schema") == 1 and policy.get("schema") == 1, "Unsupported schema")
     require(p.get("policy") == POLICY, "Use a sibling approval-policy.yaml")
     for name, data in [(PROFILE, p), (POLICY, policy)]:
         model = read(ROOT / "templates" / name)
         for key, val in model.items():
-            if key in ("integrations", "resource_limits"):
+            if key in ("integrations", "resource_limits", "source_graph_check"):
                 continue  # validated separately, including legacy profiles
             require(type(data.get(key)) is type(val), "Missing or invalid " + key)
             if isinstance(val, dict):
@@ -94,6 +105,7 @@ def validate(p, policy):
     require(p["bot"] == read(ROOT / "templates" / PROFILE)["bot"] and p["bot"]["improvement"]=="user-request-only",
             "Use the session-only bot profile with improvement on explicit request")
     resource_limits(p)
+    source_graph_check(p)
     links.validate(p)
     links.status_mapping(p)
     if links.tracker(p)["provider"] == links.NATIVE:
@@ -164,6 +176,8 @@ def check(args):
     keys = required(args.stage, args.ui or inferred, args.design, mode != links.CHAT or args.tracker, args.notify)
     if any(v is not None for v in resource_limits(p).values()) and "resource_budget" not in keys:
         keys.append("resource_budget")
+    if source_graph_check(p) == "required":
+        keys.extend(k.replace("-", "_") for k in GRAPH_PROBES)
     if "integrations" in p:
         keys.extend(k for k in ("source_control", "browser", "design", "files", "communication")
                     if routes[k]["requirement"] == "required" and k not in keys)
@@ -265,6 +279,8 @@ def inspect_files(args):
         require(workflow["pin"] == WORKFLOW_PINS[workflow["version"]], "Unexpected AI SDLC Workflow pin")
         paths = ["AGENTS.md", ".agents/workflow/execution.md", ".agents/workflow/governance.md",
                  ".agents/workflow/project-knowledge.md", ".agents/skills/" + args.skill + "/SKILL.md"]
+        if workflow["version"] == "2.23":
+            paths.append(".agents/workflow/development-tools.md")
         if args.skill == "implement-feature":
             paths.append(".agents/skills/implement-feature/references/task-record.md")
             paths.extend(f for f in read(ROOT/"validation"/f"runtime-v{workflow['version']}.json")

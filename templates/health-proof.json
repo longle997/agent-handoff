@@ -60,6 +60,21 @@
       "status": "UNVERIFIED",
       "observed": "",
       "proof": ""
+    },
+    "graph-availability": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "graph-freshness": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
+    },
+    "graph-persistence": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
     }
   }
 }

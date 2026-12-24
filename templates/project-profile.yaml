@@ -75,5 +75,6 @@
     "max_tokens": null,
     "max_image_inputs": null,
     "max_retries": null
-  }
+  },
+  "source_graph_check": "unconfigured"
 }
