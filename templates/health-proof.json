@@ -50,6 +50,11 @@
       "status": "UNVERIFIED",
       "observed": "",
       "proof": ""
+    },
+    "resource-policy": {
+      "status": "UNVERIFIED",
+      "observed": "",
+      "proof": ""
     }
   }
 }

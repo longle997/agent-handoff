@@ -69,5 +69,11 @@
       "requirement": "disabled",
       "target": ""
     }
+  },
+  "resource_limits": {
+    "max_minutes": null,
+    "max_tokens": null,
+    "max_image_inputs": null,
+    "max_retries": null
   }
 }

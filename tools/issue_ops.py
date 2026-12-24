@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import quote, urlencode
 import providers
 import integrations as links
-from operate import config, read, require, text, distinct, digest, POLICY, ROOT, WORKFLOW_PINS
+from operate import config, read, require, text, distinct, digest, POLICY, ROOT, WORKFLOW_PINS, resource_limits
 
 MARK = "<!-- agent-kit:1 "
 PHASES = ["planning","building","blocked","review","delivery","delivered"]
@@ -444,6 +444,8 @@ def doctor(a,p,fp):
     needed=["policy","workflow-execution","provider-route","milestone-access","knowledge-review","independent-review","recovery-drill"]
     if links.status_mapping(p):
         needed.append("task-status")
+    if w["version"] == "2.21" or any(v is not None for v in resource_limits(p).values()):
+        needed.append("resource-policy")
     if any(r["check"]=="runtime-content" and r["result"]=="GAP" for r in results):
         needed+=["runtime-diff-review"]
     if a.ui:

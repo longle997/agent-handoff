@@ -1,4 +1,4 @@
-# Agent Handoff · v1.7
+# Agent Handoff · v1.9
 
 Use the [setup prompt](BOT-SETUP.md#connect-a-bot) to discover your tools, review the proposed settings and check readiness. Each project and agent host gets one private profile. Existing GitHub profiles continue to work without conversion.
 
@@ -13,9 +13,11 @@ Choose source control, tasks, design, rendering, files and communications indepe
 
 **Keep task status current.** [Configure the tracker once](BOT-SETUP.md#tracker-policy). The agent verifies **In progress** when work starts or resumes and **Done** after delivery. It checks for stale active labels even when a merge closed the issue. Existing profiles need a confirmed mapping and permission for automatic updates. Refresh any copied standing instructions.
 
+**Resource-aware work.** Route each stage to the smallest sufficient authorized capability; avoid unnecessary VM/browser/image calls, retain actual visual evidence where required, and pause recoverably on budget limits. Configure optional run limits in the [private profile](BOT-SETUP.md#resource-aware-execution). No fixed provider or new task files.
+
 **Start without a registry.** Agent Handoff has built-in brainstorming and developer-requested improvement reviews. To add specialist guidance for either activity, [connect the existing marketplace registry](BOT-SETUP.md#optional-marketplace-assistance). The two choices are independent. Setup never downloads or activates a skill automatically.
 
-**Review a feature** in the [short task example](templates/README.md#example-issue). Intent explains the need. Spec records the design decision and observable acceptance. Plan identifies files, sequence, risks and proof. The three confirmations stay separate.
+**Review a feature** in the [short task example](templates/README.md#example-issue). Intent explains the need. Spec lists acceptance criteria such as **AC-01** with a condition and observable result. Plan names a check for each ID alongside the files, sequence and risks. Track those same IDs through verification and resume. The three confirmations stay separate. For older JSONL sessions see [brief compatibility](tools/USAGE.md#idea-conversation-helper).
 
 ## Who owns each decision?
 
@@ -70,6 +72,6 @@ flowchart TD
 
 ## 11. Validation and readiness
 
-Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.7.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
+Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.9.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
 
 This kit runs no background service. Keep real profiles, credentials and approval evidence outside this repository.

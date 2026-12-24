@@ -237,11 +237,11 @@ class Tests(unittest.TestCase):
         self.assertNotIn("visual_review", read(self.sheet)["checks"])
         self.call(0, "check", *args)
 
-    def test_29_both_workflow_pins_and_template_presence(self):
+    def test_29_workflow_pins_and_template_presence(self):
         profile = read(self.profile)
         demo = profile["workflow"].copy()
         self.assertEqual(demo["version"], "2.20")
-        for version, pin in (("2.19", "a6b9a08759f0c078ab80db1104859438e8c3d24b"), ("2.20", demo["pin"])):
+        for version, pin in (("2.19", "a6b9a08759f0c078ab80db1104859438e8c3d24b"), ("2.20", demo["pin"]), ("2.21", "a86415e7f7cbd7616db2f358f170596da78889c5")):
             profile["workflow"].update(version=version, pin=pin)
             write(self.profile, profile)
             paths = read(ROOT / "validation" / ("runtime-v" + version + ".json"))
@@ -253,6 +253,33 @@ class Tests(unittest.TestCase):
             self.call(0, *args)
         (self.d / ".agents/skills/implement-feature/references/task-templates/spec.md").unlink()
         self.assertIn("spec.md", self.call(2, *args))
+
+    def test_resource_route_gap_blocks_readiness(self):
+        args = self.fill("review", "--ui")
+        evidence = read(self.sheet)
+        evidence["checks"]["resource_route"].update(status="BLOCKED", evidence="budget stop")
+        write(self.sheet, evidence)
+        self.assertIn("resource_route (BLOCKED)", self.call(2, "check", *args))
+
+    def test_30_evidence_by_ac(self):
+        sample = (ROOT / "templates/README.md").read_text(encoding="utf-8").split("## Example issue\n")[1]
+        brief_path = self.d / "approved.md"
+        body = sample.split("```markdown\n")[1].split("\n```")[0]
+        brief_path.write_text(body, encoding="utf-8")
+        args = self.fill("finish", "--brief", brief_path, "--ui")
+        sheet = read(self.sheet)
+        self.assertIn("visual_fit", sheet["checks"])
+        self.assertIn("status_completed", sheet["checks"])
+        self.assertEqual([k for k in sheet["checks"] if k.startswith("AC-")], ["AC-01", "AC-02", "AC-03"])
+        self.call(0, "check", *args)
+        sheet["checks"]["AC-03"]["status"] = "UNVERIFIED"
+        write(self.sheet, sheet)
+        self.assertIn("AC-03", self.call(2, "check", *args))
+        del sheet["checks"]["AC-03"]
+        write(self.sheet, sheet)
+        self.call(1, "check", *args)
+        brief_path.write_text(body.replace("390px", "375px"), encoding="utf-8")
+        self.assertIn("Context changed", self.call(1, "check", *args))
 
 if __name__=="__main__":
     unittest.main()

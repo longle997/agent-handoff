@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import acceptance
 import integrations as links
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,15 +15,16 @@ POLICY = "approval-policy.yaml"
 WORKFLOW_PINS = {
     "2.19": "a6b9a08759f0c078ab80db1104859438e8c3d24b",
     "2.20": "1e0ba3dbc419d7eb490aa2eea35517960b7de436",
+    "2.21": "a86415e7f7cbd7616db2f358f170596da78889c5",
 }
 GROUPS = {
-    "plan": ["scope", "instructions", "knowledge", "workflow", "requirements"],
+    "plan": ["scope", "instructions", "knowledge", "workflow", "requirements", "resource_route"],
     "build": ["workspace", "records", "checks", "plan_approval"],
     "review": ["tests", "independent_review"],
     "deliver": ["diff", "delivery_approval", "delivery_access"],
     "finish": ["delivery_receipt"],
     "resume": ["recovery"],
-    "unattended": ["recovery", "persistence", "pilot", "schedule_approval", "stop_conditions"]
+    "unattended": ["recovery", "persistence", "pilot", "schedule_approval", "stop_conditions", "resource_budget"]
 }
 STATES = {"UNVERIFIED", "PENDING", "BLOCKED", "FAIL", "PASS", "NA"}
 def require(test, msg):
@@ -59,13 +61,26 @@ def config(folder):
     p, policy = read(folder / PROFILE), read(folder / POLICY)
     return validate(p, policy)
 
+RESOURCE_FIELDS = ("max_minutes", "max_tokens", "max_image_inputs", "max_retries")
+
+
+def resource_limits(profile):
+    limits = profile.get("resource_limits", {})
+    require(isinstance(limits, dict) and set(limits) <= set(RESOURCE_FIELDS),
+            "Unknown or invalid resource_limits setting")
+    for key, value in limits.items():
+        require(value is None or (type(value) is int and value > 0),
+                "Use a positive integer or null for resource_limits." + key)
+    return {key: limits.get(key) for key in RESOURCE_FIELDS}
+
+
 def validate(p, policy):
     require(p.get("schema") == 1 and policy.get("schema") == 1, "Unsupported schema")
     require(p.get("policy") == POLICY, "Use a sibling approval-policy.yaml")
     for name, data in [(PROFILE, p), (POLICY, policy)]:
         model = read(ROOT / "templates" / name)
         for key, val in model.items():
-            if key == "integrations":
+            if key in ("integrations", "resource_limits"):
                 continue  # validated separately, including legacy profiles
             require(type(data.get(key)) is type(val), "Missing or invalid " + key)
             if isinstance(val, dict):
@@ -77,6 +92,7 @@ def validate(p, policy):
     require(policy["independent_review"], "Independent review required for this kit")
     require(p["bot"] == read(ROOT / "templates" / PROFILE)["bot"] and p["bot"]["improvement"]=="user-request-only",
             "Use the session-only bot profile with improvement on explicit request")
+    resource_limits(p)
     links.validate(p)
     links.status_mapping(p)
     if links.tracker(p)["provider"] == links.NATIVE:
@@ -157,6 +173,12 @@ def check(args):
         keys.append("files")
     if args.stage in ("resume","unattended"):
         keys.append("issue_checkpoint" if mode == links.NATIVE else "task_checkpoint")
+    if args.brief:
+        body = sys.stdin.read() if str(args.brief) == "-" else args.brief.read_text(encoding="utf-8")
+        ids = acceptance.from_brief(body)
+        ctx["approved_brief"] = digest(body.encode())
+        if args.stage in ("review", "deliver", "finish"):
+            keys.extend(ids)
     ctx.update(stage=args.stage, required=keys)
     if args.command == "audit":
         report = {"context":ctx, "checks":{k:{"status":"UNVERIFIED","evidence":"","next":""} for k in keys}}
@@ -285,6 +307,7 @@ def main():
         cmd.add_argument("--rev",required=True)
         if name in ["audit","check"]:
             cmd.add_argument("--stage",choices=list(GROUPS),required=True)
+            cmd.add_argument("--brief", type=Path, help="Approved Markdown brief, or - for stdin")
             cmd.add_argument("--changed", nargs="+", default=[], metavar="PATH",
                              help="Include UI checks for likely visual files in the supplied diff")
             for flag in ["ui","design","tracker","notify","files"]:

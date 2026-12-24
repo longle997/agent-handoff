@@ -16,7 +16,7 @@ import issue_ops as op
 
 class Tests(unittest.TestCase):
     def setUp(self):
-        self.b=brief.Brief()
+        self.b=brief.Brief(legacy=True)  # Exercise the original lines protocol.
         self.b.apply("idea",text="Highlight today")
     def start(self):
         self.b.apply("brainstorm",decision="Day picker label")
@@ -148,8 +148,11 @@ class Tests(unittest.TestCase):
         self.assertEqual(b.prepare("demo/project#new", "")["body"],
                          brief.START + "\n" + example + "\n" + brief.END)
         copy = templates.split("```markdown\n")[1].split("\n```")[0]
-        labels = lambda value: [line.partition(" — ")[0] for line in value.splitlines()]
+        def labels(value):
+            return [line.split("|")[1].strip() if line.startswith("| AC-") else line.partition(" — ")[0]
+                    for line in value.splitlines()]
         self.assertEqual(labels(copy), labels(example))
+        self.assertEqual(brief.acceptance.from_brief(example), ("AC-01", "AC-02", "AC-03"))
 
     def test_20_bad_fields_leave_gate_unchanged(self):
         self.start()
@@ -198,6 +201,89 @@ class Tests(unittest.TestCase):
                                capture_output=True, text=True)
         self.assertEqual(child.returncode, 1)
         self.assertIn("Duplicate key", child.stdout)
+
+    def feature(self, count):
+        events = self.example_events()
+        session = brief.Brief()
+        for event in events[:count]:
+            session.apply(**event)
+        return session, events
+
+    def test_25_require_distinct_concrete_criteria(self):
+        session, events = self.feature(4)
+        spec = events[4]["fields"]
+        row = spec["acceptance"][0]
+        for bad in [[], None, "It works", [row, row], [row, dict(row, id="AC-02")],
+                    [dict(row, id="AC-00")], [dict(row, id="one")], [dict(row, result="TBD")],
+                    [dict(row, when="")], [dict(row, when="[action]")], [dict(row, result="@team")],
+                    [dict(row, result="a\nb")], [dict(row, extra="extra")], [{"id": "AC-01"}]]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                session.apply("draft", section="spec", fields=dict(spec, acceptance=bad))
+        self.assertIsNone(session.pending)
+        self.assertEqual(list(session.approved), ["intent"])
+
+    def test_26_plan_exact_coverage(self):
+        session, events = self.feature(6)
+        plan = events[6]["fields"]
+        for bad in ["Test all", {}, {"AC-01": "Test"}, dict(plan["proof"], extra="Test"),
+                    {**plan["proof"], "AC-02": "None"}]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                session.apply("draft", section="plan", fields=dict(plan, proof=bad))
+        self.assertEqual(list(session.approved), ["intent", "spec"])
+        self.assertNotIn("plan", session.parts)
+
+    def test_27_changed_criterion_reopens_spec_and_plan(self):
+        session, events = self.feature(8)
+        events[4]["fields"]["acceptance"][0]["result"] = "The picker advances to today."
+        session.apply(**events[4])
+        self.assertEqual(list(session.approved), ["intent"])
+        self.assertNotIn("plan", session.parts)
+        with self.assertRaises(ValueError):
+            session.apply(**events[5])
+        with self.assertRaises(ValueError):
+            session.prepare("demo/project#new", "")
+
+    def test_28_one_criterion_and_literal_pipe(self):
+        session, events = self.feature(4)
+        events[4]["fields"]["acceptance"] = [dict(id="AC-07", when="Enter A | B", result="Both values appear.")]
+        events[6]["fields"]["proof"] = {"AC-07": "Render the preview."}
+        for event in events[4:8]:
+            result = session.apply(**event)
+        body = result["confirmed_description"]
+        self.assertIn("A &#124; B", body)
+        self.assertEqual(brief.acceptance.from_brief(body), ("AC-07",))
+
+    def test_29_source_conflict(self):
+        session, _ = self.feature(8)
+        for body in ("### Acceptance criteria\nOwner text", "## ACs\nExisting checks"):
+            with self.assertRaises(ValueError):
+                session.prepare("demo/project#7", body)
+
+    def test_30_legacy_format_requires_explicit_replay(self):
+        session, events = self.feature(2)
+        with self.assertRaises(ValueError):
+            session.apply("draft", section="intent", lines=["An old request"])
+        events[4]["fields"]["acceptance"] = "The marker moves."
+        events[6]["fields"]["proof"] = "Test midnight."
+        old = brief.Brief(legacy=True)
+        for event in events[:-1]:
+            result = old.apply(**event)
+        self.assertIn("**Acceptance** — The marker moves.", result["confirmed_description"])
+
+    def test_31_word_budget_includes_criteria(self):
+        session, events = self.feature(4)
+        events[4]["fields"]["acceptance"][0]["result"] = " ".join(["x"] * 110)
+        with self.assertRaisesRegex(ValueError, "150 words"):
+            session.apply(**events[4])
+        self.assertEqual(list(session.approved), ["intent"])
+
+    def test_32_reject_partial_or_ambiguous_table(self):
+        session, _ = self.feature(8)
+        body = session.prepare("demo/project#new", "")["body"]
+        for bad in [body.replace("| AC-01 |", "| AC-02 |"), body.replace("| AC-01 |", "AC-01"),
+                    body.replace("### Acceptance criteria", ""), body + "\n## Spec"]:
+            with self.assertRaises(ValueError):
+                brief.acceptance.from_brief(bad)
 
 if __name__=="__main__":
     unittest.main()
