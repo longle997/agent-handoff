@@ -240,8 +240,8 @@ class Tests(unittest.TestCase):
     def test_29_workflow_pins_and_template_presence(self):
         profile = read(self.profile)
         demo = profile["workflow"].copy()
-        self.assertEqual(demo["version"], "2.23")
-        for version, pin in (("2.19", "a6b9a08759f0c078ab80db1104859438e8c3d24b"), ("2.20", "1e0ba3dbc419d7eb490aa2eea35517960b7de436"), ("2.21", "a86415e7f7cbd7616db2f358f170596da78889c5"), ("2.22", "cc8b3020995be607659d4f9d28715854e60bde11"), ("2.23", demo["pin"])):
+        self.assertEqual(demo["version"], "2.24")
+        for version, pin in (("2.19", "a6b9a08759f0c078ab80db1104859438e8c3d24b"), ("2.20", "1e0ba3dbc419d7eb490aa2eea35517960b7de436"), ("2.21", "a86415e7f7cbd7616db2f358f170596da78889c5"), ("2.22", "cc8b3020995be607659d4f9d28715854e60bde11"), ("2.23", "73d1b1e7efa453086aeffb0166c46315ee44ddd8"), ("2.24", demo["pin"])):
             profile["workflow"].update(version=version, pin=pin)
             write(self.profile, profile)
             paths = read(ROOT / "validation" / ("runtime-v" + version + ".json"))

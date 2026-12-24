@@ -1,4 +1,4 @@
-# Agent Handoff · v1.11
+# Agent Handoff · v1.12
 
 Use the [setup prompt](BOT-SETUP.md#connect-a-bot) to discover your tools, review the proposed settings and check readiness. Each project and agent host gets one private profile. Existing GitHub profiles continue to work without conversion.
 
@@ -10,6 +10,8 @@ Use the [setup prompt](BOT-SETUP.md#connect-a-bot) to discover your tools, revie
 | Discussion | Available project context | Current conversation only. No automatic recovery in another session. |
 
 Choose source control, tasks, design, rendering, files and communications independently. The kit ships no service credentials or third-party clients. [Reconfigure](BOT-SETUP.md#private-configuration) only the tools you want to change. [Setup Doctor](BOT-SETUP.md#setup-doctor) can check a backend task while a missing browser still blocks visual verification.
+
+**Optional autonomous execution.** Interactive remains the default. After the developer confirms Intent, Spec and Plan, the [dispatch procedure](standing-instructions.md#autonomous-execution) can reuse scoped grants for one eligible task, manage a single writer, bound repairs and verify delivery. [Setup Doctor](BOT-SETUP.md#autonomous-setup) checks the required evidence. The [local dispatch helper](tools/USAGE.md#dispatch-an-approved-task) works offline. The host supplies the trigger, trusted measurements, persistent coordination, tracker and engineering operations. No automation is installed or scheduled by setup.
 
 **Keep task status current.** [Configure the tracker once](BOT-SETUP.md#tracker-policy). The agent verifies **In progress** when work starts or resumes and **Done** after delivery. It checks for stale active labels even when a merge closed the issue. Existing profiles need a confirmed mapping and permission for automatic updates. Refresh any copied standing instructions.
 
@@ -74,6 +76,6 @@ flowchart TD
 
 ## 11. Validation and readiness
 
-Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.11.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
+Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.12.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
 
 This kit runs no background service. Keep real profiles, credentials and approval evidence outside this repository.

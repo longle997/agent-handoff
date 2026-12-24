@@ -118,7 +118,7 @@ Replace the two example paths with authorized local roots. The workflow home con
 python3 tools/operate.py inspect ../private-demo --project-root /path/to/project --runtime-root /path/to/workflow-home --skill implement-feature --ui
 ```
 
-This checks readable files only. Verify installation, version and native execution separately. Runtime layout checks recognize AI SDLC Workflow v2.19, v2.20, v2.21 (superseded), v2.22 and v2.23.
+This checks readable files only. Verify installation, version and native execution separately. Runtime layout checks recognize AI SDLC Workflow v2.19, v2.20, v2.21 (superseded), v2.22, v2.23 and v2.24.
 
 ## Audit one stage
 
@@ -153,7 +153,7 @@ REV=$(git -C "$APP" rev-parse HEAD)
 python3 -B tools/issue_ops.py doctor "$PROFILE" --issue 7 --rev "$REV" --project-root "$APP" --runtime-root "$RUNTIME" --ui
 ```
 
-Add `--resume` to require an existing checkpoint. Doctor uses GET requests and reports JSON. Verify origin, clean checkout, knowledge links and installed runtime. Preserve local work. Doctor checks selected Git blobs and the provider registry digest. The v2.20–v2.23 checks include all feature templates; v2.23 includes the source-discovery protocol. Inspect adaptations and the full installation separately.
+Add `--resume` to require an existing checkpoint. Doctor uses GET requests and reports JSON. Verify origin, clean checkout, knowledge links and installed runtime. Preserve local work. Doctor checks selected Git blobs and the provider registry digest. The v2.20–v2.24 checks include all feature templates; v2.23+ includes the source-discovery protocol and v2.24 adds the two local Python helpers. Inspect adaptations and the full installation separately.
 
 Copy the returned context into a private [proof sheet](../templates/health-proof.json). Supply time-zone-aware observations, status and verifiable proof for each [probe](../BOT-SETUP.md#setup-doctor), including the selected provider or approved fallback.
 
@@ -289,3 +289,20 @@ The blank profile disables posts. The demo allows delivery only and has no trust
 ## Optional local integrity comparison
 
 For approved SDLC engineering files only, operate.py fingerprint and compare accept a private folder, a temporary comparison file, --task, --rev and --records followed by exact files. They compare digests and never stand in for issue history. These commands are optional and have no role in saving task progress.
+
+## Dispatch an approved task
+
+Use [autonomous setup](../BOT-SETUP.md#autonomous-setup) first. The normal profile and policy are private. The selector, tracker, approval source and runner belong to the host. Read the canonical task and decide priority using the [standing instructions](../standing-instructions.md#autonomous-execution). For Python 3.9+ hosts use trusted kit bytes and pass authorized private exports or invoke evaluate and reserve in memory. Do not put grants, telemetry or a duplicate task journal in the application repository.
+
+```sh
+python3 -B tools/dispatch.py claim "$PROFILE" "$GRANT" "$OBSERVED" "$BRIEF" "$PLAN"
+python3 -B tools/dispatch.py claim "$PROFILE" "$GRANT" "$OBSERVED" "$BRIEF" "$PLAN" --reserve
+```
+
+The first command only checks consistency. The second records a reservation in the approved private profile. Use a separate event for each step and refresh observations first. See the complete [offline fixture](../validation/test_dispatch.py) and [shared validator](autonomy.py). The AI SDLC distribution contains the same validator, checked against the release manifest.
+
+- GRANT is the approved task authorization exported by an independent trusted host. Bind actor, project, repository, base and base_revision, branch, task key, workflow_pin, configuration fingerprint (Doctor context), policy_ref, approval_ref, allowed actions, exact paths, risk, UI impact, AC IDs, required checks, brief SHA-256 and plan SHA-256. Hash the exact brief bytes and only the bytes between the plan marker lines, preserving line endings. BRIEF and PLAN are the actual confirmed Markdown inputs. Keep the three product confirmations, approved engineering plan and separate tracker/delivery permissions inspectable.
+- OBSERVED is an independent live assessment including the current binding values, verified scope, Doctor evidence reference, active status, host writer ID, trigger (event, manual or separately authorized schedule), stage, event, stable event_ref, retries and all stage-specific proof. Inspect the source, current difference including renames, approvals, pending writes, selected checks and actual remote receipts. Never populate true flags without observing the corresponding evidence. Synthetic fixtures cannot authorize anything.
+- A hold exits 2. A read-only eligible decision gives no permission. With --reserve retain the returned claim_ref for the same writer. Serialize claim, activate, build, each repair, commit, push, open_pr, report and finish. Reuse the live PR on later pushes. Resolve actual operations with the host and record intent before a side effect and verified outcome afterwards. Handoff never performs those external operations through dispatch.py. Check a fresh decision before each action. The result references proof for that snapshot and action only.
+- Use resume with the same claim and a verified checkpoint. Changing writer requires previous_writer and independently confirmed previous_writer_stopped. If a repair reservation already incremented retries, reconcile that value with engineering state before any further reservation. After an externally verified merge use finish --reserve, then finish --release with the same tracker_action_ref, done_verified and done_receipt after actual readback. No release on unverified completion.
+- The optional local ledger dispatch.json retains one active claim, event digests and completed task IDs. It uses an exclusive temporary lock and atomic replacement on a shared persistent filesystem. It has no time-based takeover and cannot serialize separate VM filesystems or guarantee exactly-once external writes. Use a trusted host coordinator with equivalent semantics for isolated workers. On an abandoned lock, cancellation, policy drift or ambiguous result, halt dispatch and reconcile with the operator before an approved recovery. Archive ledger data only under the approved retention policy after replay risk has passed.

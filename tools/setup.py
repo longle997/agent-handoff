@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 import integrations as links
 import providers
-from operate import (ROOT, PROFILE, POLICY, config, digest, read, require, save, text,
+from operate import (automation, automation_gaps, AUTO_PROBES, ROOT, PROFILE, POLICY, config, digest, read, require, save, text,
                      validate, WORKFLOW_PINS, suggests_ui, resource_limits, source_graph_check, GRAPH_PROBES)
 
 
@@ -277,6 +277,12 @@ def doctor(a):
         checks.setdefault(k, "PENDING")
     if any(v is not None for v in resource_limits(p).values()):
         checks.setdefault("resource-budget", "PENDING")
+    rules = automation(a.folder)
+    if rules.get("mode") == "autonomous":
+        for key in AUTO_PROBES:
+            checks.setdefault(key, "PENDING")
+        for key in automation_gaps(p, rules):
+            checks[key] = "BLOCKED"
     for k in checks:
         if checks[k] == "PENDING":
             checks[k] = "ATTESTED" if attested(proof, ctx, k) else "UNVERIFIED"

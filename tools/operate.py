@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import autonomy
 import acceptance
 import integrations as links
 
@@ -18,6 +19,7 @@ WORKFLOW_PINS = {
     "2.21": "a86415e7f7cbd7616db2f358f170596da78889c5",
     "2.22": "cc8b3020995be607659d4f9d28715854e60bde11",
     "2.23": "73d1b1e7efa453086aeffb0166c46315ee44ddd8",
+    "2.24": "59e53adbda009a52bbadb6afe9e24fe86e22ba7a",
 }
 GROUPS = {
     "plan": ["scope", "instructions", "knowledge", "workflow", "requirements", "host_execution"],
@@ -86,13 +88,53 @@ def source_graph_check(profile):
     return mode
 
 
+AUTO_PROBES = ("automation-policy", "single-writer", "event-deduplication", "stop-controls",
+               "pilot", "resource-budget", "recovery-drill", "persistence")
+
+
+def automation(folder):
+    return read(folder / POLICY).get("automation", autonomy.DISABLED)
+
+
+def automation_gaps(p, rules):
+    if rules == autonomy.DISABLED:
+        return []
+    gaps = []
+    try:
+        autonomy.policy(rules)
+    except (TypeError, ValueError, KeyError, AttributeError):
+        gaps.append("automation-policy")
+    if p["autonomy_target"] not in ("L3", "L4"):
+        gaps.append("autonomy-target")
+    if not all(text(p[k]) for k in ("project", "host", "repository", "branch")) or not all(
+            text(p["knowledge"][k]) for k in ("entry", "index")) or not text(links.routes(p)["source_control"]["provider"]):
+        gaps.append("project-context")
+    tracker = links.tracker(p)
+    mapping = links.status_mapping(p)
+    if not mapping or not text(tracker["target"]) or mapping.get("actor", rules.get("actor")) != rules.get("actor"):
+        gaps.append("task-status")
+    if tracker["provider"] == links.NATIVE and (p["issue"]["write_mode"] != "approved-milestones"
+            or not text(p["issue"]["milestone_policy"]) or rules.get("actor") not in p["issue"]["trusted_authors"]):
+        gaps.append("milestone-access")
+    w = p["workflow"]
+    if not all(text(w[k]) for k in ("name", "pin", "runtime", "rules")):
+        gaps.append("workflow-execution")
+    if w["name"] == "AI SDLC Workflow" and (w["version"] != "2.24" or w["pin"] != WORKFLOW_PINS.get("2.24")):
+        gaps.append("workflow-pin")
+    if w["engineering_files"]["access"] != "verified" or not text(w["engineering_files"]["parent"]):
+        gaps.append("engineering-files")
+    if type(rules.get("max_retries")) is int and resource_limits(p)["max_retries"] is not None and rules["max_retries"] > resource_limits(p)["max_retries"]:
+        gaps.append("retry-policy")
+    return gaps
+
+
 def validate(p, policy):
     require(p.get("schema") == 1 and policy.get("schema") == 1, "Unsupported schema")
     require(p.get("policy") == POLICY, "Use a sibling approval-policy.yaml")
     for name, data in [(PROFILE, p), (POLICY, policy)]:
         model = read(ROOT / "templates" / name)
         for key, val in model.items():
-            if key in ("integrations", "resource_limits", "source_graph_check"):
+            if key in ("automation", "integrations", "resource_limits", "source_graph_check"):
                 continue  # validated separately, including legacy profiles
             require(type(data.get(key)) is type(val), "Missing or invalid " + key)
             if isinstance(val, dict):
@@ -104,6 +146,10 @@ def validate(p, policy):
     require(policy["independent_review"], "Independent review required for this kit")
     require(p["bot"] == read(ROOT / "templates" / PROFILE)["bot"] and p["bot"]["improvement"]=="user-request-only",
             "Use the session-only bot profile with improvement on explicit request")
+    rules = policy.get("automation", autonomy.DISABLED)
+    require(isinstance(rules, dict), "Expected automation object")
+    if rules != autonomy.DISABLED:
+        require(rules.get("mode") == "autonomous", "Invalid automation mode")
     resource_limits(p)
     source_graph_check(p)
     links.validate(p)
@@ -186,6 +232,9 @@ def check(args):
             keys.append("status_started")
         if args.stage == "finish":
             keys.append("status_completed")
+    rules = automation(args.folder)
+    if rules != autonomy.DISABLED:
+        keys.extend(k for k in AUTO_PROBES if k not in keys)
     if args.files and "files" not in keys:
         keys.append("files")
     if args.stage in ("resume","unattended"):
@@ -206,7 +255,7 @@ def check(args):
     require(report.get("context") == ctx, "Context changed. Reconcile evidence and create a fresh sheet.")
     rows = report.get("checks")
     require(isinstance(rows, dict) and set(rows) == set(keys), "Missing or unexpected check keys")
-    gaps = []
+    gaps = automation_gaps(p, rules)
     def need(name, value):
         if not text(value):
             gaps.append("profile." + name)
@@ -279,7 +328,11 @@ def inspect_files(args):
         require(workflow["pin"] == WORKFLOW_PINS[workflow["version"]], "Unexpected AI SDLC Workflow pin")
         paths = ["AGENTS.md", ".agents/workflow/execution.md", ".agents/workflow/governance.md",
                  ".agents/workflow/project-knowledge.md", ".agents/skills/" + args.skill + "/SKILL.md"]
-        if workflow["version"] == "2.23":
+        if workflow["version"] == "2.24":
+            paths.extend([".agents/workflow/autonomy.py", ".agents/workflow/execution-monitoring.md"])
+            if args.skill == "implement-feature":
+                paths.append(".agents/skills/implement-feature/references/state.py")
+        if workflow["version"] in ("2.23", "2.24"):
             paths.append(".agents/workflow/development-tools.md")
         if args.skill == "implement-feature":
             paths.append(".agents/skills/implement-feature/references/task-record.md")
