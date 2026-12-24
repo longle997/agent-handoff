@@ -240,8 +240,8 @@ class Tests(unittest.TestCase):
     def test_29_workflow_pins_and_template_presence(self):
         profile = read(self.profile)
         demo = profile["workflow"].copy()
-        self.assertEqual(demo["version"], "2.20")
-        for version, pin in (("2.19", "a6b9a08759f0c078ab80db1104859438e8c3d24b"), ("2.20", demo["pin"]), ("2.21", "a86415e7f7cbd7616db2f358f170596da78889c5")):
+        self.assertEqual(demo["version"], "2.23")
+        for version, pin in (("2.19", "a6b9a08759f0c078ab80db1104859438e8c3d24b"), ("2.20", "1e0ba3dbc419d7eb490aa2eea35517960b7de436"), ("2.21", "a86415e7f7cbd7616db2f358f170596da78889c5"), ("2.22", "cc8b3020995be607659d4f9d28715854e60bde11"), ("2.23", demo["pin"])):
             profile["workflow"].update(version=version, pin=pin)
             write(self.profile, profile)
             paths = read(ROOT / "validation" / ("runtime-v" + version + ".json"))
@@ -254,12 +254,44 @@ class Tests(unittest.TestCase):
         (self.d / ".agents/skills/implement-feature/references/task-templates/spec.md").unlink()
         self.assertIn("spec.md", self.call(2, *args))
 
-    def test_resource_route_gap_blocks_readiness(self):
+    def test_host_execution_gap_blocks_readiness(self):
         args = self.fill("review", "--ui")
         evidence = read(self.sheet)
-        evidence["checks"]["resource_route"].update(status="BLOCKED", evidence="budget stop")
+        evidence["checks"]["host_execution"].update(status="BLOCKED", evidence="missing host capability")
         write(self.sheet, evidence)
-        self.assertIn("resource_route (BLOCKED)", self.call(2, "check", *args))
+        self.assertIn("host_execution (BLOCKED)", self.call(2, "check", *args))
+
+    def test_configured_budget_supervised_requires_evidence(self):
+        p = read(self.profile)
+        p["resource_limits"] = {"max_tokens": 100}
+        write(self.profile, p)
+        args = self.fill("review")
+        evidence = read(self.sheet)
+        self.assertIn("resource_budget", evidence["checks"])
+        evidence["checks"]["resource_budget"].update(status="BLOCKED", evidence="unobservable limit")
+        write(self.sheet, evidence)
+        self.assertIn("resource_budget (BLOCKED)", self.call(2, "check", *args))
+
+    def test_graph_required_evidence_blocks_readiness(self):
+        p = read(self.profile)
+        p["source_graph_check"] = "required"
+        write(self.profile, p)
+        args = self.fill("review")
+        evidence = read(self.sheet)
+        for key in ("graph_availability", "graph_freshness", "graph_persistence"):
+            self.assertIn(key, evidence["checks"])
+        evidence["checks"]["graph_freshness"].update(status="BLOCKED", evidence="stale graph")
+        write(self.sheet, evidence)
+        self.assertIn("graph_freshness (BLOCKED)", self.call(2, "check", *args))
+
+    def test_graph_optional_evidence_does_not_add_gate(self):
+        p = read(self.profile)
+        p["source_graph_check"] = "optional"
+        write(self.profile, p)
+        args = self.fill("review")
+        evidence = read(self.sheet)
+        self.assertFalse(any(k.startswith("graph_") for k in evidence["checks"]))
+        self.call(0, "check", *args)
 
     def test_30_evidence_by_ac(self):
         sample = (ROOT / "templates/README.md").read_text(encoding="utf-8").split("## Example issue\n")[1]

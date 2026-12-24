@@ -177,6 +177,17 @@ class Tests(unittest.TestCase):
             self.assertEqual(next(r["result"] for r in self.doctor()["results"]
                                   if r["check"] == "provider-registry"), "GAP")
 
+    def test_graph_doctor_optional_and_required(self):
+        self.p["source_graph_check"] = "optional"
+        d = self.doctor()
+        for key in core.GRAPH_PROBES:
+            self.assertEqual(next(r["result"] for r in d["results"] if r["check"] == "attested-"+key), "FALLBACK")
+        self.p["source_graph_check"] = "required"
+        d = self.doctor()
+        for key in core.GRAPH_PROBES:
+            self.assertEqual(next(r["result"] for r in d["results"] if r["check"] == "attested-"+key), "GAP")
+        self.assertNotIn("POST", self.calls)
+
     def test_18_real_checkout_and_knowledge(self):
         import subprocess
         project=self.folder.parent/"fixture"

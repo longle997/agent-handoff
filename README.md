@@ -1,4 +1,4 @@
-# Agent Handoff · v1.9
+# Agent Handoff · v1.11
 
 Use the [setup prompt](BOT-SETUP.md#connect-a-bot) to discover your tools, review the proposed settings and check readiness. Each project and agent host gets one private profile. Existing GitHub profiles continue to work without conversion.
 
@@ -13,7 +13,9 @@ Choose source control, tasks, design, rendering, files and communications indepe
 
 **Keep task status current.** [Configure the tracker once](BOT-SETUP.md#tracker-policy). The agent verifies **In progress** when work starts or resumes and **Done** after delivery. It checks for stale active labels even when a merge closed the issue. Existing profiles need a confirmed mapping and permission for automatic updates. Refresh any copied standing instructions.
 
-**Resource-aware work.** Route each stage to the smallest sufficient authorized capability; avoid unnecessary VM/browser/image calls, retain actual visual evidence where required, and pause recoverably on budget limits. Configure optional run limits in the [private profile](BOT-SETUP.md#resource-aware-execution). No fixed provider or new task files.
+**Execution coordination.** Receive the engineering workflow's required capabilities/evidence, verify the selected host, and coordinate any approved budget or pause. The host or its separately authorized controller alone provisions, starts, stops and releases execution infrastructure; Agent Handoff is not a VM or browser lifecycle manager. See [host coordination and budgets](BOT-SETUP.md#execution-host-and-budget-coordination).
+
+**Graph-assisted investigation.** Agent Handoff can check evidence for source graph access, freshness and reusable persistence, without owning or installing an index. The selected engineering workflow chooses Graphify or another approved source-discovery tool, verifies actual source and falls back to direct reads when optional evidence is unavailable. See [source graph readiness](BOT-SETUP.md#source-graph-readiness).
 
 **Start without a registry.** Agent Handoff has built-in brainstorming and developer-requested improvement reviews. To add specialist guidance for either activity, [connect the existing marketplace registry](BOT-SETUP.md#optional-marketplace-assistance). The two choices are independent. Setup never downloads or activates a skill automatically.
 
@@ -72,6 +74,6 @@ flowchart TD
 
 ## 11. Validation and readiness
 
-Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.9.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
+Run `python3 -B -m unittest discover -s validation -v` from the extracted kit. See the [release report and pilot scenarios](validation/VALIDATION-v1.11.md). Use [stage checks](BOT-SETUP.md#stage-checks) for a specific project and host. Offline tests cannot establish service access or grant permissions.
 
 This kit runs no background service. Keep real profiles, credentials and approval evidence outside this repository.

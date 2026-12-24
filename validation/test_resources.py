@@ -41,7 +41,7 @@ class Resources(unittest.TestCase):
 
     def test_stage_includes_resource_evidence_and_visual_floor(self):
         for stage in ("plan", "build", "review", "deliver", "finish", "resume", "unattended"):
-            self.assertIn("resource_route", operate.required(stage, False, False, False, False))
+            self.assertIn("host_execution", operate.required(stage, False, False, False, False))
         light = operate.required("review", False, False, False, False)
         self.assertNotIn("browser", light)
         visual = operate.required("review", True, True, False, False)

@@ -92,9 +92,13 @@ python3 -B tools/tasks.py resume "$PROFILE" --target today.md --rev "$REV"
 
 Save creates once or appends a reviewed note. It never replaces existing briefs. Reconcile edits, changed decisions, missing checkpoints, failed receipts and revision drift manually. Checkpoint hashes detect changes and cannot authenticate authors. Use a trusted single-writer directory. Conversation mode supports session previews only and cannot save or establish durable recovery.
 
-## Set optional resource limits
+## Coordinate optional task budgets
 
-Use the existing [review setup](#review-setup) proposal/apply process with settings such as `{"resource_limits":{"max_minutes":60,"max_tokens":null,"max_image_inputs":null,"max_retries":3}}`. These values are illustrative, not defaults or automatic authorization. For partial updates, only supplied fields change; null clears an individual kit limit. Do not supply credentials. Legacy profiles without limits remain valid. Doctor and stage checks expect actual observed routing/stop evidence, not estimates of provider billing. See [resource policy](../BOT-SETUP.md#resource-aware-execution).
+Use the existing [review setup](#review-setup) proposal/apply process with settings such as `{"resource_limits":{"max_minutes":60,"max_tokens":null,"max_image_inputs":null,"max_retries":3}}`. These are examples, not defaults or automatic permissions. Only supplied fields change; null clears a kit-defined limit. Legacy profiles without limits and v1.9 profiles remain valid. Stage/Doctor evidence checks verify coordination and capability evidence, not VM lifecycle, provider metering or actual enforcement. See [execution host and budget coordination](../BOT-SETUP.md#execution-host-and-budget-coordination).
+
+## Configure source graph readiness
+
+Use [reviewed setup](#review-setup) with `{"source_graph_check":"optional"}` to report graph availability, freshness and persistence with direct-source fallback. Use `required` only for explicit project policy requiring reusable graph access, or `unconfigured` to leave the additional checks inactive. Existing profiles remain compatible. The provider and scope stay in the engineering workflow's tool profile. Doctor attests evidence, never invokes Graphify or rebuilds an index; see [source graph readiness](../BOT-SETUP.md#source-graph-readiness).
 
 ## Initialize a private profile
 
@@ -114,7 +118,7 @@ Replace the two example paths with authorized local roots. The workflow home con
 python3 tools/operate.py inspect ../private-demo --project-root /path/to/project --runtime-root /path/to/workflow-home --skill implement-feature --ui
 ```
 
-This checks readable files only. Verify installation, version and native execution separately. Runtime layout checks support AI SDLC Workflow v2.19, v2.20 and v2.21.
+This checks readable files only. Verify installation, version and native execution separately. Runtime layout checks recognize AI SDLC Workflow v2.19, v2.20, v2.21 (superseded), v2.22 and v2.23.
 
 ## Audit one stage
 
@@ -149,7 +153,7 @@ REV=$(git -C "$APP" rev-parse HEAD)
 python3 -B tools/issue_ops.py doctor "$PROFILE" --issue 7 --rev "$REV" --project-root "$APP" --runtime-root "$RUNTIME" --ui
 ```
 
-Add `--resume` to require an existing checkpoint. Doctor uses GET requests and reports JSON. Verify origin, clean checkout, knowledge links and installed runtime. Preserve local work. Doctor checks selected Git blobs and the provider registry digest. The v2.20 and v2.21 checks include all feature templates. Inspect adaptations and the full installation separately.
+Add `--resume` to require an existing checkpoint. Doctor uses GET requests and reports JSON. Verify origin, clean checkout, knowledge links and installed runtime. Preserve local work. Doctor checks selected Git blobs and the provider registry digest. The v2.20–v2.23 checks include all feature templates; v2.23 includes the source-discovery protocol. Inspect adaptations and the full installation separately.
 
 Copy the returned context into a private [proof sheet](../templates/health-proof.json). Supply time-zone-aware observations, status and verifiable proof for each [probe](../BOT-SETUP.md#setup-doctor), including the selected provider or approved fallback.
 
